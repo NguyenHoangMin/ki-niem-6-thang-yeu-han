@@ -1,0 +1,2350 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Rốt — Chuyến Tàu Cassette 08 · Hơn 180 Ngày</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN SYSTEM — CHUYẾN TÀU CASSETTE 08
+   Phase 1: tokens + chất liệu + màn khóa băng cassette.
+   Mọi màn sau (Hero, Timeline, Góc Rốt, Thư, Kết) sẽ dùng
+   đúng các token dưới đây, không tự chế thêm màu/font.
+   ============================================================ */
+:root{
+  /* — Màu: bản ý tưởng cuối — */
+  --paper:        #FFF8EF;  /* nền giấy chính */
+  --night:        #1E2436;  /* nền đêm */
+  --night-deep:   #171B2A;  /* đêm sâu (để dành cho màn Thư) */
+  --terra:        #E2725B;  /* nhấn ấm — đèn tàu, nút chính */
+  --rose:         #E89AA8;  /* hồng Rốt */
+  --brown:        #8A5A3B;  /* nâu gấu — doodle, đường ray */
+  --pine:         #35594A;  /* xanh thông Đà Lạt */
+  --gold:         #F2C063;  /* vàng đèn */
+  --ink:          #2E211A;  /* chữ chính */
+  --muted:        #7A6A5E;  /* chữ phụ */
+  --glow:         #FFD9A0;  /* phát sáng — chỉ dùng tiết kiệm */
+
+  /* — Màu dẫn xuất, đặt tên theo vai trò — */
+  --paper-warm:   #FDF0DC;  /* giấy ấm hơn cho thẻ/nền phụ */
+  --card:         #FFFDF8;  /* mặt thẻ trên nền giấy */
+  --cream:        #FFF6E8;  /* nhãn băng, chữ trên nền đêm */
+  --rose-soft:    #F7DDE1;  /* hồng nhạt cho nền phiếu/chip */
+  --line:         rgba(138,90,59,.28); /* đường kẻ / lỗ bấm */
+  --tape-ink:     #2B211A;  /* thân băng cassette */
+  --tape-rail:    #57432C;  /* dây băng / đường ray */
+
+  /* — Font — */
+  --font-hand: "Dancing Script", cursive;          /* tiêu đề viết tay, 700 */
+  --font-body: "Be Vietnam Pro", system-ui, sans-serif;
+
+  /* — Cỡ chữ — */
+  --fs-body: 1.0625rem;   /* 17px */
+  --fs-small: .9375rem;   /* 15px */
+  --fs-hand-lg: clamp(2.5rem, 11vw, 3.4rem);
+  --fs-hand-md: clamp(1.8rem, 7vw, 2.3rem);
+
+  /* — Khoảng cách (bội số 4px) — */
+  --sp-1:.25rem; --sp-2:.5rem; --sp-3:.75rem; --sp-4:1rem;
+  --sp-5:1.25rem; --sp-6:1.5rem; --sp-8:2rem; --sp-10:2.5rem; --sp-12:3rem;
+
+  /* — Bo góc theo vai trò, không dùng một cỡ cho mọi thứ — */
+  --r-tape: 14px;   /* thân băng cassette */
+  --r-card: 10px;   /* thẻ giấy, vé */
+  --r-input: 10px;
+  --r-pill: 999px;  /* nút, tem */
+
+  /* — Bóng đổ — */
+  --shadow-card: 0 14px 34px rgba(46,33,26,.14);
+  --shadow-night: 0 24px 60px rgba(0,0,0,.45);
+  --shadow-btn: 0 10px 24px rgba(226,114,91,.35);
+
+  /* — Chuyển động — */
+  --ease-out: cubic-bezier(.22,.8,.3,1);
+  --dur-fast: .18s;
+  --dur-med: .45s;
+  --dur-slow: .8s;
+  /* Motion tokens theo framer-motion-ui: 150ms micro · 250ms UI · 400ms page,
+     easeOut khi vào, exit ≤200ms, spring cho lật thẻ / bốc phiếu */
+  --dur-micro: .15s;
+  --dur-ui: .25s;
+  --dur-page: .4s;
+  --ease-spring: cubic-bezier(.34,1.35,.44,1);
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  font-size:var(--fs-body);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.7;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  min-height:100dvh;
+}
+/* Grain giấy nhẹ phủ toàn trang — opacity 0.05 đúng spec */
+body::before{
+  content:""; position:fixed; inset:0; z-index:70; pointer-events:none; opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}
+button,input{font:inherit}
+button{cursor:pointer}
+/* Khi chưa mở khóa: trang không cuộn được, nội dung phía sau không tồn tại để cuộn tới */
+body.locked{overflow:hidden}
+#inside[hidden]{display:none}
+.hand{font-family:var(--font-hand);font-weight:700;line-height:1.15}
+.label{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+
+/* Nút chính dùng chung cho cả trang về sau */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);
+  border:0;border-radius:var(--r-pill);
+  padding:.85rem 1.6rem;min-height:52px;
+  font-weight:700;font-size:1rem;
+  transition:transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease, opacity var(--dur-fast) ease;
+}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
+.btn-terra{background:var(--terra);color:#fff;box-shadow:var(--shadow-btn)}
+.btn-terra:hover{box-shadow:0 14px 30px rgba(226,114,91,.45)}
+.btn[disabled]{opacity:.75;cursor:default;transform:none}
+
+/* ============================================================
+   MÀN KHÓA — toàn màn đêm, băng cassette ở giữa
+   ============================================================ */
+#lock{
+  position:fixed; inset:0; z-index:60;
+  overflow-y:auto; overscroll-behavior:contain;
+  background:var(--night); color:var(--cream);
+  display:flex;
+  padding:var(--sp-6) var(--sp-5) var(--sp-10);
+  transition:transform var(--dur-slow) cubic-bezier(.7,0,.2,1), opacity var(--dur-slow) ease;
+}
+#lock.open{transform:translateY(-100%);opacity:.35;pointer-events:none}
+.lock-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lock-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--glow);animation:twinkle 3.5s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.2}50%{opacity:.95}}
+
+.lock-inner{position:relative;width:min(400px,100%);margin:auto;text-align:center}
+.lock-kicker{color:var(--gold);margin:0 0 var(--sp-3)}
+.lock-title{font-size:var(--fs-hand-lg);margin:0 0 var(--sp-2);color:var(--cream);text-shadow:0 0 26px rgba(255,217,160,.22)}
+.lock-sub{margin:0 auto var(--sp-8);color:#D9CDB4;font-size:var(--fs-small);max-width:21rem}
+
+/* — Cuộn băng cassette — */
+.cassette-wrap{margin:0 auto var(--sp-8);width:min(340px,100%)}
+.cassette{
+  position:relative;
+  background:var(--tape-ink);
+  border-radius:var(--r-tape);
+  padding:var(--sp-4) var(--sp-4) 0;
+  box-shadow:inset 0 0 0 2px rgba(255,246,232,.13), var(--shadow-night);
+  text-align:left;
+}
+.cassette .screw{position:absolute;width:9px;height:9px;border-radius:50%;background:#0f0b08;box-shadow:inset 0 0 0 1.5px rgba(255,246,232,.35)}
+.cassette .screw::after{content:"";position:absolute;left:1px;right:1px;top:50%;height:1.5px;background:rgba(255,246,232,.4);transform:rotate(38deg)}
+.cassette .s-tl{top:8px;left:8px}.cassette .s-tr{top:8px;right:8px}
+.cassette .s-bl{bottom:8px;left:8px}.cassette .s-br{bottom:8px;right:8px}
+.cass-label{
+  background:var(--cream);border-radius:6px;
+  padding:var(--sp-2) var(--sp-3) var(--sp-3);
+  transform:rotate(-1deg);
+  box-shadow:0 3px 8px rgba(0,0,0,.3);
+}
+.cass-label .side-row{
+  display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);
+  border-bottom:1.5px dashed var(--line);padding-bottom:var(--sp-1);margin-bottom:var(--sp-1);
+}
+.cass-label .side{font-size:.66rem;font-weight:700;letter-spacing:.16em;color:var(--brown)}
+.cass-label .mins{font-size:.66rem;font-weight:700;letter-spacing:.1em;color:var(--muted)}
+.cass-label .cass-name{
+  font-family:var(--font-hand);font-weight:700;
+  font-size:clamp(1.22rem,5.9vw,1.7rem);line-height:1.1;color:var(--terra);
+  text-align:center;white-space:nowrap;letter-spacing:.01em;
+}
+.cass-window{
+  margin-top:var(--sp-3);
+  display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);
+  background:rgba(255,246,232,.08);
+  border:1.5px solid rgba(255,246,232,.28);
+  border-radius:var(--r-pill);
+  padding:var(--sp-2) var(--sp-4);
+  position:relative;
+}
+.cass-window::before{ /* sợi dây băng căng giữa hai cuộn */
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:34%;height:5px;background:#0d0906;border-radius:3px;
+}
+.reel{width:52px;height:52px;flex:none;display:block}
+.reel .spokes{transform-origin:50% 50%}
+.reel.spinning .spokes{animation:spin 1.4s linear infinite}
+.reel.spinning.slow .spokes{animation-duration:2.1s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cass-bottom{ /* chân băng hình thang + hai lỗ dẫn băng */
+  margin:var(--sp-4) auto 0;width:72%;
+  border-top:2px solid rgba(255,246,232,.14);
+  padding:var(--sp-2) 0 var(--sp-3);
+  display:flex;justify-content:center;gap:var(--sp-6);
+}
+.cass-bottom i{width:14px;height:10px;border-radius:2px;background:#0d0906;box-shadow:inset 0 0 0 1.5px rgba(255,246,232,.22)}
+
+/* Rung lắc khi gõ sai — mạnh, ngắn */
+.cassette-wrap.shake{animation:shake .45s ease}
+@keyframes shake{
+  0%,100%{transform:translateX(0) rotate(0)}
+  15%{transform:translateX(-9px) rotate(-1.1deg)}
+  35%{transform:translateX(8px) rotate(1deg)}
+  55%{transform:translateX(-6px) rotate(-.7deg)}
+  75%{transform:translateX(5px) rotate(.5deg)}
+}
+/* Rung nhẹ như tàu chạy khi mở đúng */
+.cassette-wrap.train{animation:train .14s linear infinite}
+@keyframes train{
+  0%{transform:translate(0,0)}25%{transform:translate(.7px,-1px)}
+  50%{transform:translate(-.7px,.6px)}75%{transform:translate(.6px,.8px)}100%{transform:translate(0,0)}
+}
+/* Chưa gõ gì mà bấm mở — nhắc nhẹ, không lắc dữ */
+.cassette-wrap.nudge{animation:nudge .35s ease}
+@keyframes nudge{0%,100%{transform:translateX(0)}30%{transform:translateX(-4px)}65%{transform:translateX(4px)}}
+
+/* — Form mở khóa — */
+.lock-form{text-align:left}
+.lock-form label{display:block;font-weight:700;font-size:.98rem;margin-bottom:var(--sp-2);text-align:center}
+.lock-form input{
+  width:100%;min-height:54px;
+  padding:.85rem 1.1rem;
+  border:2px solid rgba(255,246,232,.3);border-radius:var(--r-input);
+  background:rgba(255,246,232,.07);color:var(--cream);
+  font-size:1.1rem;text-align:center;
+  transition:border-color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+.lock-form input::placeholder{color:#9d937e}
+.lock-form input:focus{outline:none;border-color:var(--gold);background:rgba(255,246,232,.12);box-shadow:0 0 0 4px rgba(255,217,160,.18)}
+.lock-form input[aria-invalid="true"]{border-color:var(--rose)}
+.lock-form .btn{width:100%;margin-top:var(--sp-4)}
+#lockMsg{
+  min-height:2.1em;margin:var(--sp-3) 0 0;text-align:center;
+  font-family:var(--font-hand);font-weight:700;font-size:1.45rem;line-height:1.25;
+}
+#lockMsg.err{color:var(--rose)}
+#lockMsg.ok{color:var(--glow)}
+#lockMsg.hint{color:#D9CDB4}
+.lock-foot{
+  margin:var(--sp-6) 0 0;text-align:center;color:#8f96ab;
+  font-size:.82rem;letter-spacing:.06em;
+  display:flex;align-items:center;justify-content:center;gap:var(--sp-3);
+}
+.lock-foot svg{flex:none}
+
+/* ============================================================
+   MÀN 2 — HERO BỘ ĐẾM (Phase 2)
+   Nền đêm, sao nhấp nháy chậm, đường ray cong, một đoàn tàu
+   chạy thật chậm ở chân màn. Một hiệu ứng chính duy nhất:
+   tàu chạy. Sao chỉ là nền tĩnh lặng, nhấp nháy rất chậm.
+   ============================================================ */
+#inside{display:block}
+.hero{
+  position:relative;overflow:hidden;
+  background:var(--night);color:var(--cream);
+  padding:var(--sp-12) var(--sp-5) 0;
+  display:flex;flex-direction:column;
+  min-height:100svh;
+}
+.hero-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hero-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--glow);animation:twinkle 6s ease-in-out infinite}
+.hero-moon{
+  position:absolute;top:var(--sp-8);right:var(--sp-6);
+  width:44px;height:44px;border-radius:50%;
+  background:var(--glow);
+  box-shadow:0 0 34px 8px rgba(255,217,160,.35);
+  opacity:.92;
+}
+.hero-inner{position:relative;width:min(430px,100%);margin:0 auto;text-align:center}
+.hero-kicker{color:var(--gold);margin:0 0 var(--sp-4)}
+.hero-title{
+  font-size:clamp(2.35rem,10.5vw,3.3rem);
+  margin:0 0 var(--sp-8);color:var(--cream);
+  text-shadow:0 0 26px rgba(255,217,160,.22);
+}
+
+/* — Bộ đếm realtime: 4 ô trên một hàng, không vỡ ở 375px — */
+.counter{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);
+  margin:0 auto var(--sp-6);
+}
+.count-cell{
+  background:rgba(255,246,232,.06);
+  border:1.5px solid rgba(255,246,232,.22);
+  border-radius:var(--r-card);
+  padding:var(--sp-3) var(--sp-1) var(--sp-2);
+  min-width:0;
+}
+.count-num{
+  display:block;
+  font-size:clamp(1.65rem,8.2vw,2.5rem);
+  font-weight:700;line-height:1.1;color:var(--cream);
+  font-variant-numeric:tabular-nums;
+}
+.count-cell.tick .count-num{color:var(--gold);text-shadow:0 0 18px rgba(255,217,160,.45)}
+.count-lab{
+  display:block;margin-top:var(--sp-1);
+  font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:#A7AEC2;
+}
+.hero-sub{margin:0 auto;max-width:21rem;color:#D9CDB4;font-size:var(--fs-small)}
+.hero-sub b{color:var(--cream)}
+
+/* — Chân hero: đường ray cong + tàu chạy chậm — */
+.hero-scene{position:relative;margin-top:auto;height:172px}
+.hero-rail{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;display:block}
+.train-run{
+  position:absolute;bottom:29px;left:6%;
+  will-change:transform;
+  animation:ride 30s ease-in-out infinite alternate;
+}
+@keyframes ride{
+  from{transform:translate(0,0)}
+  45%{transform:translate(min(38vw,240px),-7px)}
+  to{transform:translate(min(56vw,340px),2px)}
+}
+.train-lamp{filter:drop-shadow(0 0 10px rgba(255,217,160,.85))}
+
+/* ============================================================
+   SAU HERO — một tờ giấy nhỏ trên nền giấy (giữ từ Phase 1).
+   ============================================================ */
+.after-hero{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:var(--sp-12) var(--sp-5)}
+.sheet{
+  position:relative;width:min(430px,100%);
+  background:var(--card);border-radius:var(--r-card);
+  box-shadow:var(--shadow-card);
+  padding:var(--sp-10) var(--sp-6) var(--sp-8);
+  text-align:center;
+}
+/* Lỗ bấm hai bên như vé tàu / tem thư */
+.sheet::before,.sheet::after{
+  content:"";position:absolute;top:50%;width:22px;height:22px;border-radius:50%;
+  background:var(--paper);box-shadow:inset 0 2px 5px rgba(46,33,26,.18);
+}
+.sheet::before{left:-11px}.sheet::after{right:-11px}
+.sheet .stamp-round{position:absolute;top:-26px;right:-8px;transform:rotate(10deg)}
+.sheet h2{font-size:var(--fs-hand-lg);margin:var(--sp-2) 0 var(--sp-3);color:var(--terra)}
+.sheet p{margin:0 0 var(--sp-4);color:#4c3d33}
+.sheet p .soft{color:var(--muted)}
+.washi-row{display:flex;justify-content:center;gap:var(--sp-2);margin:var(--sp-5) 0 var(--sp-2);flex-wrap:wrap}
+.washi{width:56px;height:18px;border-radius:2px;opacity:.8;transform:rotate(-3deg)}
+.washi:nth-child(2n){transform:rotate(2.5deg)}
+.sheet .facts{
+  border-top:2px dashed var(--line);margin-top:var(--sp-5);padding-top:var(--sp-5);
+  display:grid;gap:var(--sp-2);font-size:var(--fs-small);color:var(--muted);
+}
+.sheet .facts b{color:var(--ink)}
+.doodle{display:block;margin:var(--sp-4) auto 0}
+
+/* ============================================================
+   MÀN 3 — TIMELINE TRACKLIST TRÊN ĐƯỜNG RAY (Phase 3)
+   Không gian giấy ấm. Một đường ray uốn dọc trang, dây băng
+   mỏng chạy song song theo cuộn trang. Các Track lệch trái /
+   phải xen kẽ, Polaroid nghiêng -3°..4°, chạm thì thẳng lại.
+   ============================================================ */
+.timeline{
+  position:relative;
+  padding:var(--sp-12) var(--sp-5) var(--sp-12);
+}
+.tl-head{position:relative;width:min(430px,100%);margin:0 auto var(--sp-10);text-align:center}
+.tl-head .label{color:var(--terra);margin:0 0 var(--sp-2)}
+.tl-head h2{font-size:var(--fs-hand-lg);margin:0 0 var(--sp-3);color:var(--ink)}
+.tl-head h2 .accent{color:var(--terra)}
+.tl-head p{margin:0 auto;max-width:21rem;color:var(--muted);font-size:var(--fs-small)}
+
+/* Khung chứa ray + các track: ray là SVG phủ toàn chiều cao */
+.tl-body{position:relative;width:min(430px,100%);margin:0 auto}
+.tl-rail{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+
+/* — Đầu mỗi mặt băng: dải băng cassette thu nhỏ — */
+.side-head{
+  position:relative;
+  display:flex;align-items:center;gap:var(--sp-4);
+  background:var(--tape-ink);color:var(--cream);
+  border-radius:var(--r-tape);
+  padding:var(--sp-4) var(--sp-5);
+  box-shadow:inset 0 0 0 2px rgba(255,246,232,.13), var(--shadow-card);
+  margin-bottom:var(--sp-8);
+}
+.side-head .reel-mini{width:38px;height:38px;flex:none}
+.side-head .side-tag{font-size:.66rem;font-weight:700;letter-spacing:.16em;color:var(--gold)}
+.side-head.side-b .side-tag{color:var(--rose)}
+.side-head h3{font-family:var(--font-hand);font-weight:700;font-size:1.7rem;line-height:1.1;margin:0;color:var(--cream)}
+.side-head p{margin:0;font-size:.8rem;color:#B9B2A2}
+
+/* — Dải lật băng giữa Side A và Side B — */
+.flip-strip{
+  position:relative;text-align:center;margin:var(--sp-2) 0 var(--sp-8);
+}
+.flip-strip .hand{font-size:1.5rem;color:var(--brown)}
+.flip-strip p{margin:var(--sp-1) 0 0;font-size:.8rem;color:var(--muted)}
+
+/* — Từng Track: thẻ giấy lệch trái / phải nhẹ — */
+.track{
+  position:relative;
+  width:84%;
+  background:var(--card);
+  border-radius:var(--r-card);
+  box-shadow:var(--shadow-card);
+  padding:var(--sp-5) var(--sp-5) var(--sp-6);
+  margin-bottom:var(--sp-10);
+}
+.track.t-left{margin-right:auto}
+.track.t-right{margin-left:auto}
+.track:last-child{margin-bottom:0}
+/* Chấm ga trên đường ray, ở mép thẻ hướng về giữa trang */
+.track .node{
+  position:absolute;top:var(--sp-6);
+  width:15px;height:15px;border-radius:50%;
+  background:var(--paper);border:3.5px solid var(--brown);
+  box-shadow:0 0 0 3px var(--paper);
+}
+.track.t-left .node{right:-7.5%}
+.track.t-right .node{left:-7.5%}
+.track .t-meta{
+  display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3);
+  border-bottom:2px dashed var(--line);padding-bottom:var(--sp-2);margin-bottom:var(--sp-3);
+}
+.track .t-no{font-size:.7rem;font-weight:700;letter-spacing:.16em;color:var(--terra)}
+.track .t-date{font-size:.78rem;font-weight:700;color:var(--brown);text-align:right}
+.track h3{font-family:var(--font-hand);font-weight:700;font-size:var(--fs-hand-md);line-height:1.15;margin:0 0 var(--sp-2);color:var(--ink)}
+.track .t-body{margin:0;color:#4c3d33;font-size:var(--fs-small)}
+.track .t-body b{color:var(--ink)}
+.track .t-doodle{display:block;margin-top:var(--sp-3)}
+
+/* — Polaroid: viền trắng, nghiêng, washi dán trên — */
+.polaroid{
+  position:relative;
+  width:min(248px,86%);
+  margin-top:var(--sp-5);
+  background:#fff;
+  padding:10px 10px 12px;
+  border-radius:4px;
+  box-shadow:0 12px 26px rgba(46,33,26,.18);
+  transform:rotate(var(--tilt,0deg));
+  transition:transform var(--dur-med) var(--ease-out);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.track.t-left .polaroid{margin-left:var(--sp-2)}
+.track.t-right .polaroid{margin-left:auto;margin-right:var(--sp-2)}
+.polaroid .washi-on{
+  position:absolute;top:-11px;left:50%;z-index:2;
+  width:86px;height:22px;border-radius:2px;opacity:.85;
+  transform:translateX(-50%) rotate(-4deg);
+}
+.polaroid .polaroid-img{
+  display:block;
+  width:100%;
+  aspect-ratio:4 / 3;
+  object-fit:cover;
+  object-position:center;
+  border-radius:2px;
+  background:var(--paper-warm);
+}
+.polaroid figcaption{
+  margin-top:var(--sp-2);
+  font-family:var(--font-hand);font-weight:700;font-size:1.12rem;line-height:1.25;
+  color:#4c3d33;text-align:center;
+}
+/* Chạm / rê chuột: ảnh thẳng lại, phóng nhẹ 1.03 */
+.polaroid.straight,.polaroid:active{transform:rotate(0deg) scale(1.03)}
+@media (hover:hover){
+  .polaroid:hover{transform:rotate(0deg) scale(1.03)}
+}
+.polaroid .stamp-on{position:absolute;top:-24px;right:-16px;z-index:2;transform:rotate(10deg);pointer-events:none}
+
+/* — Dải vé ngày 8 (Track 03) — */
+.tickets{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--sp-4)}
+.ticket{
+  background:var(--rose-soft);color:var(--ink);
+  border:1.5px dashed rgba(138,90,59,.5);
+  border-radius:6px;
+  padding:.3rem .55rem;
+  font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums;
+}
+.ticket.today{background:var(--terra);color:#fff;border-color:var(--terra);border-style:solid}
+
+/* Hiện dần khi cuộn tới — whileInView once, nhẹ: y 24px, 400ms page token */
+.rv{opacity:0;transform:translateY(24px);transition:opacity var(--dur-page) ease,transform var(--dur-page) var(--ease-out)}
+.rv.in{opacity:1;transform:none}
+
+/* ============================================================
+   MÀN 4 — GÓC NHỎ CỦA RỐT (Phase 4)
+   Máy cassette bấm được thật + thẻ lật "Những điều anh thích
+   ở Rốt" + bốc thăm "Đặc quyền của Rốt". Chuyển động theo
+   motion tokens của framer-motion-ui: chỉ transform + opacity,
+   spring cho lật thẻ / rút phiếu, stagger nhẹ khi vào màn.
+   ============================================================ */
+.corner{
+  position:relative;
+  padding:var(--sp-12) var(--sp-5);
+  background:var(--paper-warm);
+  border-top:2px dashed var(--line);
+}
+.corner-inner{width:min(430px,100%);margin:0 auto}
+.corner-head{text-align:center;margin-bottom:var(--sp-10)}
+.corner-head .label{color:var(--terra);margin:0 0 var(--sp-2)}
+.corner-head h2{font-size:var(--fs-hand-lg);margin:0 0 var(--sp-3);color:var(--ink)}
+.corner-head h2 .accent{color:var(--terra)}
+.corner-head p{margin:0 auto;max-width:21.5rem;color:var(--muted);font-size:var(--fs-small)}
+.corner-head p b{color:var(--ink)}
+.corner-sub{
+  font-family:var(--font-hand);font-weight:700;
+  font-size:var(--fs-hand-md);color:var(--ink);
+  margin:0 0 var(--sp-2);text-align:center;
+}
+.corner-note{text-align:center;color:var(--muted);font-size:var(--fs-small);margin:0 auto var(--sp-6);max-width:20rem}
+
+/* — Máy cassette (deck) — */
+.deck{
+  background:var(--night);
+  border-radius:var(--r-tape);
+  padding:var(--sp-5) var(--sp-4) var(--sp-6);
+  box-shadow:inset 0 0 0 2px rgba(255,246,232,.12), var(--shadow-night);
+  color:var(--cream);
+  margin-bottom:var(--sp-12);
+}
+.deck .cass-label{margin:0 var(--sp-1)}
+.deck-window{
+  margin-top:var(--sp-4);
+  display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);
+  background:rgba(255,246,232,.07);
+  border:1.5px solid rgba(255,246,232,.26);
+  border-radius:var(--r-pill);
+  padding:var(--sp-2) var(--sp-5);
+  position:relative;
+}
+.deck-window::before{
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:36%;height:5px;background:#0d0906;border-radius:3px;
+}
+.deck .reel{width:58px;height:58px}
+/* Cuộn băng quay khi đang phát; tua nhanh/chậm theo nút bấm */
+.deck.playing .reel .spokes{animation:spin 1.6s linear infinite}
+.deck.playing .reel.slow .spokes{animation-duration:2.3s}
+.deck.seeking .reel .spokes{animation:spin .45s linear infinite}
+.deck-now{margin-top:var(--sp-5);text-align:center}
+.deck-song{
+  font-family:var(--font-hand);font-weight:700;
+  font-size:1.65rem;line-height:1.2;color:var(--cream);margin:0;
+}
+.deck-songby{margin:var(--sp-1) 0 0;font-size:.8rem;color:#A7AEC2}
+.deck-track{
+  margin:var(--sp-3) 0 0;font-size:.85rem;color:var(--gold);font-weight:700;letter-spacing:.04em;
+}
+.deck-track span{color:#D9CDB4;font-weight:500}
+.deck-status{
+  margin:var(--sp-2) 0 0;min-height:1.5em;
+  font-size:.85rem;color:#D9CDB4;
+}
+.deck-status.warn{color:var(--rose)}
+/* Thanh tiến độ — bấm vào để tua tới đoạn đó */
+.deck-progress{
+  margin-top:var(--sp-4);
+  height:14px;border-radius:var(--r-pill);
+  background:rgba(255,246,232,.12);
+  cursor:pointer;position:relative;
+  -webkit-tap-highlight-color:transparent;
+}
+.deck-progress .bar{
+  position:absolute;inset:0 auto 0 0;width:0%;
+  background:var(--terra);border-radius:var(--r-pill);
+  transition:width var(--dur-micro) linear;
+}
+.deck-times{
+  display:flex;justify-content:space-between;
+  margin-top:var(--sp-1);
+  font-size:.75rem;color:#A7AEC2;font-variant-numeric:tabular-nums;
+}
+/* Hàng nút bấm vật lý */
+.deck-controls{
+  margin-top:var(--sp-4);
+  display:flex;align-items:center;justify-content:center;gap:var(--sp-4);
+}
+.ctl{
+  border:0;border-radius:50%;
+  width:52px;height:52px;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(255,246,232,.1);color:var(--cream);
+  box-shadow:inset 0 0 0 1.5px rgba(255,246,232,.3);
+  transition:transform var(--dur-micro) ease, background var(--dur-micro) ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.ctl:active{transform:scale(.93)}
+.ctl:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
+.ctl-main{
+  width:66px;height:66px;
+  background:var(--terra);color:#fff;
+  box-shadow:var(--shadow-btn), inset 0 0 0 1.5px rgba(255,255,255,.25);
+}
+.deck.playing .ctl-main{background:var(--pine)}
+.ctl .ic-pause{display:none}
+.deck.playing .ctl .ic-play{display:none}
+.deck.playing .ctl .ic-pause{display:block}
+.ctl-lab{
+  display:flex;justify-content:center;gap:var(--sp-4);
+  margin-top:var(--sp-2);
+  font-size:.66rem;font-weight:700;letter-spacing:.12em;color:#8f96ab;text-transform:uppercase;
+}
+.ctl-lab span{width:52px;text-align:center}
+.ctl-lab span.mid{width:66px}
+
+/* — Thẻ lật "Những điều anh thích ở Rốt" — */
+/* FIX 375px: 1 cột full-width, chiều cao tự động theo nội dung.
+   Mặt trước/sau xếp chồng bằng grid-area 1/1 (không dùng position:absolute
+   + height cố định nữa) nên thẻ tự cao theo mặt dài hơn, chữ không bị
+   ép ngắt từng từ và nhãn ĐIỀU không chồng lên thẻ khác. */
+.flip-grid{
+  display:grid;grid-template-columns:1fr;gap:var(--sp-4);
+  margin-bottom:var(--sp-12);
+  perspective:900px;
+}
+.flip{
+  border:0;background:none;padding:0;text-align:inherit;
+  height:auto;min-height:0;width:100%;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  font-family:var(--font-body);
+}
+.flip:focus-visible{outline:3px solid var(--terra);outline-offset:3px;border-radius:var(--r-card)}
+.flip-inner{
+  position:relative;width:100%;height:auto;
+  display:grid;
+  transform-style:preserve-3d;
+  transition:transform .55s var(--ease-spring);
+}
+.flip.flipped .flip-inner{transform:rotateY(180deg)}
+.flip-face{
+  position:relative;grid-area:1/1;inset:auto;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:var(--r-card);
+  padding:var(--sp-5) var(--sp-5);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-3);
+  text-align:center;
+  min-height:150px;
+  word-break:normal;overflow-wrap:break-word;white-space:normal;
+}
+.flip-front{
+  background:var(--card);
+  box-shadow:var(--shadow-card);
+  border:1.5px dashed var(--line);
+  color:var(--ink);
+}
+.flip-front .f-no{font-size:.7rem;font-weight:700;letter-spacing:.14em;color:var(--terra);white-space:nowrap;line-height:1.4}
+.flip-front .f-title{
+  font-family:var(--font-hand);font-weight:700;
+  font-size:1.75rem;line-height:1.3;color:var(--ink);
+  word-break:normal;overflow-wrap:break-word;white-space:normal;
+}
+.flip-front .f-hint{font-size:.78rem;color:var(--muted);white-space:normal;word-break:normal;line-height:1.45}
+.flip-back{
+  background:var(--night);color:var(--cream);
+  transform:rotateY(180deg);
+  box-shadow:var(--shadow-card);
+  font-size:.92rem;line-height:1.65;
+  word-break:normal;overflow-wrap:break-word;white-space:normal;
+}
+.flip-back .heart{color:var(--rose)}
+@media (max-width:480px){
+  .flip-grid{grid-template-columns:1fr;gap:var(--sp-4)}
+  .flip-face{padding:var(--sp-5) var(--sp-4);min-height:142px}
+  .flip-front .f-title{font-size:1.65rem;line-height:1.3}
+}
+
+/* — Bốc thăm "Đặc quyền của Rốt" — */
+.draw-stage{
+  background:var(--card);
+  border-radius:var(--r-card);
+  box-shadow:var(--shadow-card);
+  padding:var(--sp-6) var(--sp-5);
+  text-align:center;
+  margin-bottom:var(--sp-5);
+  min-height:172px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-2);
+}
+.draw-stage .d-empty{color:var(--muted);font-size:var(--fs-small);margin:0;max-width:17rem}
+.draw-result{margin:0}
+.draw-result .d-tag{font-size:.66rem;font-weight:700;letter-spacing:.16em;color:var(--terra);display:block;margin-bottom:var(--sp-1)}
+.draw-result .d-text{
+  font-family:var(--font-hand);font-weight:700;
+  font-size:1.6rem;line-height:1.25;color:var(--ink);display:block;
+}
+.draw-result .d-by{font-size:.8rem;color:var(--muted);display:block;margin-top:var(--sp-2)}
+.draw-result.pop{animation:pop .45s var(--ease-spring)}
+@keyframes pop{
+  0%{opacity:0;transform:translateY(14px) scale(.92) rotate(-1.5deg)}
+  100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+}
+.draw-count{font-size:.8rem;color:var(--muted);text-align:center;margin:0 0 var(--sp-4)}
+.draw-count b{color:var(--terra)}
+.ticket-fan{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);
+  margin-bottom:var(--sp-5);
+}
+.stub{
+  border:1.5px dashed rgba(138,90,59,.55);
+  background:var(--rose-soft);color:var(--ink);
+  border-radius:8px;
+  min-height:58px;padding:var(--sp-2) var(--sp-1);
+  font-weight:700;font-size:.8rem;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:transform var(--dur-ui) var(--ease-out), opacity var(--dur-ui) ease, background var(--dur-ui) ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.stub small{font-size:.62rem;font-weight:700;letter-spacing:.1em;color:var(--brown)}
+.stub:active{transform:scale(.94)}
+.stub:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+.stub.drawn{
+  background:transparent;color:var(--muted);
+  opacity:.45;transform:rotate(-3deg) scale(.96);
+  pointer-events:none;
+}
+.draw-actions{display:flex;justify-content:center;gap:var(--sp-3);flex-wrap:wrap}
+.btn-ghost{
+  background:transparent;color:var(--brown);
+  box-shadow:inset 0 0 0 2px rgba(138,90,59,.45);
+}
+.btn-ghost:hover{box-shadow:inset 0 0 0 2px rgba(138,90,59,.7)}
+
+/* ============================================================
+   MÀN 5 — THƯ TAY TRONG TỜ J-CARD (Phase 5)
+   Nền đêm sâu #171B2A, ánh glow ấm #FFD9A0 quanh hộp cassette.
+   Nắp hộp mở bằng spring, tờ J-card rút ra, lá thư trượt lên —
+   chỉ transform + opacity, theo motion tokens của
+   framer-motion-ui (150ms micro · 250ms UI · 400ms page,
+   spring cho mở nắp / trượt thư, exit nhanh).
+   ============================================================ */
+.letter{
+  position:relative;overflow:hidden;
+  background:var(--night-deep);color:var(--cream);
+  padding:var(--sp-12) var(--sp-5) var(--sp-12);
+}
+.letter-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.letter-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--glow);animation:twinkle 6s ease-in-out infinite}
+.letter-inner{position:relative;width:min(430px,100%);margin:0 auto}
+.letter-head{text-align:center;margin-bottom:var(--sp-10)}
+.letter-head .label{color:var(--gold);margin:0 0 var(--sp-2)}
+.letter-head h2{
+  font-size:var(--fs-hand-lg);margin:0 0 var(--sp-3);color:var(--cream);
+  text-shadow:0 0 26px rgba(255,217,160,.25);
+}
+.letter-head h2 .accent{color:var(--gold)}
+.letter-head p{margin:0 auto;max-width:21.5rem;color:#D9CDB4;font-size:var(--fs-small)}
+.letter-head p b{color:var(--cream)}
+
+/* — Hộp cassette đựng tờ J-card — */
+.jcase-stage{text-align:center}
+.jcase-scene{
+  position:relative;
+  width:min(340px,100%);
+  margin:0 auto;
+  perspective:1000px;
+}
+.jcase-scene::before{ /* quầng glow ấm sau hộp băng */
+  content:"";position:absolute;inset:-26px -14px;
+  background:radial-gradient(closest-side, rgba(255,217,160,.28), rgba(255,217,160,0) 72%);
+  pointer-events:none;
+}
+.jcase{
+  position:relative;
+  min-height:236px;
+  border-radius:var(--r-tape);
+  background:rgba(255,246,232,.05);
+  box-shadow:inset 0 0 0 1.5px rgba(255,246,232,.22), var(--shadow-night), 0 0 54px rgba(255,217,160,.20);
+}
+.jcase-tray{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:var(--sp-5);
+}
+.jcard-slip{
+  width:88%;
+  background:var(--cream);color:var(--ink);
+  border-radius:6px;
+  padding:var(--sp-4) var(--sp-4) var(--sp-5);
+  box-shadow:0 10px 24px rgba(0,0,0,.35);
+  transform:translateY(16px) rotate(-1.6deg) scale(.97);
+  opacity:.55;
+  transition:transform .55s var(--ease-spring), opacity var(--dur-page) ease;
+  text-align:left;
+}
+.jcard-slip .j-tag{font-size:.64rem;font-weight:700;letter-spacing:.16em;color:var(--brown);display:block;border-bottom:1.5px dashed var(--line);padding-bottom:var(--sp-1);margin-bottom:var(--sp-2)}
+.jcard-slip .j-title{font-family:var(--font-hand);font-weight:700;font-size:1.55rem;line-height:1.15;color:var(--terra);display:block}
+.jcard-slip .j-note{font-size:.8rem;color:var(--muted);display:block;margin-top:var(--sp-1)}
+.jcase-lid{
+  position:absolute;inset:0;z-index:3;
+  background:var(--tape-ink);
+  border-radius:var(--r-tape);
+  padding:var(--sp-4);
+  box-shadow:inset 0 0 0 2px rgba(255,246,232,.13);
+  transform-origin:50% 0;
+  transition:transform .6s var(--ease-spring), opacity var(--dur-ui) ease;
+  text-align:left;
+}
+.jcase-stage.open .jcase-lid{
+  transform:rotateX(-84deg) translateY(-8px);
+  opacity:.3;
+  pointer-events:none;
+}
+.jcase-stage.open .jcard-slip{
+  transform:translateY(-6px) rotate(0deg) scale(1.02);
+  opacity:1;
+}
+.btn-open-letter{width:min(340px,100%);margin-top:var(--sp-6);min-height:56px}
+.jcase-hint{margin:var(--sp-3) 0 0;font-size:.82rem;color:#8f96ab}
+
+/* — Lá thư: tờ giấy ấm trượt lên từ hộp băng — */
+.letter-paper{
+  position:relative;
+  margin-top:var(--sp-10);
+  background:var(--paper);color:var(--ink);
+  border-radius:var(--r-card);
+  box-shadow:0 24px 60px rgba(0,0,0,.45), 0 0 44px rgba(255,217,160,.16);
+  padding:var(--sp-6) var(--sp-5) var(--sp-8);
+  transition:opacity var(--dur-page) ease, transform .55s var(--ease-spring);
+}
+.letter-paper.tucked{opacity:0;transform:translateY(30px);pointer-events:none}
+.letter-paper .washi-on{
+  position:absolute;top:-11px;left:50%;
+  width:96px;height:22px;border-radius:2px;opacity:.85;
+  transform:translateX(-50%) rotate(-3deg);
+  background:var(--rose);
+}
+.letter-meta{
+  display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3);
+  border-bottom:2px dashed var(--line);padding-bottom:var(--sp-2);margin-bottom:var(--sp-5);
+}
+.letter-meta .m-tag{font-size:.66rem;font-weight:700;letter-spacing:.16em;color:var(--terra)}
+.letter-meta .m-from{font-size:.78rem;font-weight:700;color:var(--brown);text-align:right}
+.letter-controls{margin-bottom:var(--sp-5)}
+.letter-status{margin:0 0 var(--sp-3);min-height:1.5em;font-size:.85rem;color:var(--muted)}
+.letter-fast,.letter-replay{width:100%;min-height:56px}
+.letter-replay{margin-top:var(--sp-2)}
+.letter-body p{
+  margin:0 0 var(--sp-4);
+  font-size:1.05rem;line-height:1.85;color:#3d2f26;
+  overflow-wrap:break-word;
+}
+.letter-body .lp-salut{
+  font-family:var(--font-hand);font-weight:700;
+  font-size:2rem;line-height:1.2;color:var(--terra);
+  margin-bottom:var(--sp-4);
+}
+.letter-body .lp-sign{margin-bottom:var(--sp-1)}
+.letter-body .lp-name{
+  font-family:var(--font-hand);font-weight:700;
+  font-size:2.5rem;line-height:1.15;color:var(--terra);
+  margin-bottom:0;
+}
+.tw-caret{
+  display:inline-block;width:2.5px;height:1.02em;
+  background:var(--terra);margin-left:2px;vertical-align:-.14em;
+  animation:caretBlink 1s steps(1) infinite;
+}
+@keyframes caretBlink{0%,55%{opacity:1}56%,100%{opacity:0}}
+@media (max-width:480px){
+  .letter-paper{padding:var(--sp-6) var(--sp-4) var(--sp-8)}
+  .letter-body p{font-size:1.03rem;line-height:1.85}
+  .letter-body .lp-salut{font-size:1.85rem}
+  .letter-body .lp-name{font-size:2.3rem}
+}
+
+/* ============================================================
+   MÀN 6 — KẾT, LẬT SANG SIDE B (Phase 6)
+   Nền đêm tiếp nối Màn 5, glow ấm #FFD9A0 tiết kiệm ở nút cuối.
+   Lật băng bằng spring (rotateY, chỉ transform), tim bay bằng
+   spring, confetti rơi ~2.5s rồi dọn sạch hoàn toàn.
+   Motion tokens: 150ms micro · 250ms UI · 400ms page,
+   easeOut khi vào, exit nhanh ≤200ms.
+   ============================================================ */
+.finale{
+  position:relative;overflow:hidden;
+  background:var(--night);color:var(--cream);
+  padding:var(--sp-12) var(--sp-5) var(--sp-12);
+  border-top:2px dashed rgba(255,246,232,.16);
+}
+.finale-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.finale-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--glow);animation:twinkle 6s ease-in-out infinite}
+.finale-inner{position:relative;width:min(430px,100%);margin:0 auto}
+.finale-head{text-align:center;margin-bottom:var(--sp-8)}
+.finale-head .label{color:var(--gold);margin:0 0 var(--sp-2)}
+.finale-head h2{
+  font-size:var(--fs-hand-lg);margin:0 0 var(--sp-3);color:var(--cream);
+  text-shadow:0 0 26px rgba(255,217,160,.28);
+}
+.finale-head h2 .accent{color:var(--gold)}
+.finale-head p{margin:0 auto;max-width:21.5rem;color:#D9CDB4;font-size:var(--fs-small)}
+.finale-head p b{color:var(--cream)}
+
+/* — Các mốc ga tiếp theo: thẻ ga trên nền đêm — */
+.milestones{display:grid;gap:var(--sp-3);margin-bottom:var(--sp-10)}
+.mile{
+  display:flex;align-items:center;gap:var(--sp-4);
+  background:rgba(255,246,232,.06);
+  border:1.5px solid rgba(255,246,232,.22);
+  border-radius:var(--r-card);
+  padding:var(--sp-4) var(--sp-4);
+}
+.mile .m-dot{
+  width:13px;height:13px;border-radius:50%;flex:none;
+  background:var(--night);border:3.5px solid var(--gold);
+  box-shadow:0 0 0 3px var(--night);
+}
+.mile .m-date{
+  font-size:1.3rem;font-weight:700;line-height:1.15;color:var(--gold);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.mile .m-what{font-size:var(--fs-small);color:#D9CDB4;line-height:1.5}
+.mile .m-what b{color:var(--cream);display:block;font-size:1rem}
+.mile-promise{
+  border-color:rgba(232,154,168,.55);
+  background:rgba(232,154,168,.09);
+  align-items:flex-start;
+}
+.mile-promise .m-dot{border-color:var(--rose);margin-top:6px}
+.mile-promise .m-quote{
+  font-family:var(--font-hand);font-weight:700;
+  font-size:1.5rem;line-height:1.3;color:var(--cream);margin:0;
+}
+.mile-promise .m-sub{font-size:.82rem;color:#D9CDB4;margin:var(--sp-1) 0 0}
+
+/* — Băng cassette lật mặt A → B — */
+.tapeflip-block{text-align:center;margin-bottom:var(--sp-10)}
+.tapeflip-line{
+  font-family:var(--font-hand);font-weight:700;
+  font-size:clamp(1.7rem,7.4vw,2.1rem);line-height:1.25;color:var(--cream);
+  margin:0 0 var(--sp-5);
+  text-shadow:0 0 22px rgba(255,217,160,.22);
+}
+.tapeflip{
+  display:block;width:min(340px,100%);margin:0 auto;
+  background:none;border:0;padding:0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  font-family:var(--font-body);
+}
+.tapeflip:focus-visible{outline:3px solid var(--glow);outline-offset:4px;border-radius:var(--r-tape)}
+.tapeflip-scene{position:relative;display:block;height:178px;perspective:1000px}
+.tapeflip-inner{
+  position:absolute;inset:0;display:block;
+  transform-style:preserve-3d;
+  transition:transform .6s var(--ease-spring);
+}
+.tapeflip.flipped .tapeflip-inner{transform:rotateY(180deg)}
+.tapeface{
+  position:absolute;inset:0;display:block;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:var(--tape-ink);border-radius:var(--r-tape);
+  padding:var(--sp-4);
+  box-shadow:inset 0 0 0 2px rgba(255,246,232,.13), var(--shadow-night);
+  text-align:left;
+}
+.tapeface-back{transform:rotateY(180deg)}
+.tapeface .cass-label{display:block}
+.tapeface .cass-name{display:block}
+.tapeface .cass-window{margin-top:var(--sp-3);padding:var(--sp-1) var(--sp-4)}
+.tapeface .reel{width:44px;height:44px}
+.tapeface-back .cass-name{color:var(--pine)}
+.tapeflip-hint{margin:var(--sp-3) 0 0;font-size:.82rem;color:#8f96ab}
+
+/* — Nút thả tim + lời xác nhận — */
+.heart-zone{position:relative;text-align:center}
+.btn-heart{
+  width:100%;min-height:60px;
+  font-size:1.06rem;
+  box-shadow:var(--shadow-btn), 0 0 38px rgba(255,217,160,.5);
+}
+.btn-heart:hover{box-shadow:var(--shadow-btn), 0 0 52px rgba(255,217,160,.65)}
+.heart-note{margin:var(--sp-3) 0 0;font-size:.85rem;color:#A7AEC2}
+.heart-note b{color:#D9CDB4}
+.finale-sent{
+  margin-top:var(--sp-8);
+  background:rgba(255,246,232,.06);
+  border:1.5px solid rgba(255,217,160,.45);
+  border-radius:var(--r-card);
+  padding:var(--sp-5) var(--sp-4);
+  text-align:center;
+  box-shadow:0 0 34px rgba(255,217,160,.16);
+  opacity:0;transform:translateY(14px);
+  transition:opacity var(--dur-ui) ease, transform var(--dur-ui) var(--ease-out);
+}
+.finale-sent.show{opacity:1;transform:none}
+.finale-sent .s-tag{
+  display:inline-block;
+  font-size:.7rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--night-deep);background:var(--glow);
+  border-radius:var(--r-pill);padding:.35rem .8rem;
+  margin-bottom:var(--sp-3);
+}
+.finale-sent .s-msg{
+  font-family:var(--font-hand);font-weight:700;
+  font-size:1.65rem;line-height:1.3;color:var(--cream);margin:0;
+}
+.finale-sent .s-sub{margin:var(--sp-2) 0 0;font-size:.85rem;color:#D9CDB4}
+.finale-sign{
+  margin:var(--sp-10) 0 0;text-align:center;
+  font-size:.82rem;letter-spacing:.06em;color:#8f96ab;
+  display:flex;align-items:center;justify-content:center;gap:var(--sp-3);
+}
+.finale-sign svg{flex:none}
+
+/* — Tim bay + confetti: lớp phủ toàn màn hình, tự dọn sạch — */
+.finale-fx{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}
+.fly-heart{
+  position:absolute;display:block;
+  animation:heartFloat 1.7s var(--ease-spring) forwards;
+  will-change:transform,opacity;
+}
+@keyframes heartFloat{
+  0%{transform:translate(0,0) scale(.55) rotate(0deg);opacity:0}
+  14%{opacity:1}
+  100%{transform:translate(var(--hx,0px),-46vh) scale(1.12) rotate(var(--hr,10deg));opacity:0}
+}
+.confetti{
+  position:absolute;top:-16px;display:block;border-radius:2px;
+  animation:confettiFall 2.4s ease-in forwards;
+  will-change:transform,opacity;
+}
+@keyframes confettiFall{
+  0%{transform:translate(0,0) rotate(0deg);opacity:1}
+  88%{opacity:1}
+  100%{transform:translate(var(--drift,0px),106vh) rotate(var(--rot,540deg));opacity:0}
+}
+@media (max-width:480px){
+  .mile{padding:var(--sp-4) var(--sp-3)}
+  .mile .m-date{font-size:1.18rem}
+  .tapeflip-scene{height:172px}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .lock-stars i{animation:none}
+  .hero-stars i{animation:none}
+  .train-run{animation:none}
+  .reel.spinning .spokes{animation:none}
+  .cassette-wrap.shake,.cassette-wrap.train,.cassette-wrap.nudge{animation:none}
+  #lock{transition:none}
+  .btn{transition:none}
+  .rv{opacity:1;transform:none;transition:none}
+  .polaroid{transition:none}
+  .deck.playing .reel .spokes,.deck.seeking .reel .spokes{animation:none}
+  .flip-inner{transition:none}
+  .draw-result.pop{animation:none}
+  .stub,.ctl,.deck-progress .bar{transition:none}
+  .letter-stars i{animation:none}
+  .finale-stars i{animation:none}
+  .tapeflip-inner{transition:none}
+  .finale-sent{transition:none;opacity:1;transform:none}
+  .fly-heart,.confetti{animation:none;display:none}
+  .jcase-lid,.jcard-slip,.letter-paper{transition:none}
+  .letter-paper.tucked{opacity:1;transform:none;pointer-events:auto}
+  .tw-caret{animation:none}
+}
+</style>
+</head>
+<body class="locked">
+
+<!-- MÀN KHÓA — băng cassette -->
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lock-stars" id="lockStars" aria-hidden="true"></div>
+  <div class="lock-inner">
+    <p class="label lock-kicker">Chuyến Tàu Cassette 08 · Hà Nội — Đà Lạt</p>
+    <h1 class="hand lock-title" id="lockTitle">Một cuộn băng, một người nghe</h1>
+    <p class="lock-sub">Cuộn băng này ghi tên một người duy nhất. Tàu chưa chạy đâu — phải cho đúng băng vào máy đã.</p>
+
+    <div class="cassette-wrap" id="cassetteWrap">
+      <div class="cassette" aria-hidden="true">
+        <span class="screw s-tl"></span><span class="screw s-tr"></span>
+        <span class="screw s-bl"></span><span class="screw s-br"></span>
+        <div class="cass-label">
+          <div class="side-row"><span class="side">SIDE A</span><span class="mins">HÀ NỘI → ĐÀ LẠT</span></div>
+          <div class="cass-name">HÂN — HƠN 180 NGÀY</div>
+        </div>
+        <div class="cass-window">
+          <svg class="reel" id="reelL" viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx="26" cy="26" r="24" fill="#FFF6E8"/>
+            <g class="spokes" fill="#2B211A">
+              <path d="M26 26 L26 4 A22 22 0 0 1 38 8 Z"/>
+              <path d="M26 26 L45 35 A22 22 0 0 1 34 45 Z"/>
+              <path d="M26 26 L12 42 A22 22 0 0 1 8 29 Z"/>
+            </g>
+            <circle cx="26" cy="26" r="6.5" fill="#2B211A" stroke="#FFF6E8" stroke-width="2"/>
+          </svg>
+          <svg class="reel slow" id="reelR" viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx="26" cy="26" r="24" fill="#FFF6E8"/>
+            <g class="spokes" fill="#2B211A">
+              <path d="M26 26 L26 4 A22 22 0 0 1 38 8 Z"/>
+              <path d="M26 26 L45 35 A22 22 0 0 1 34 45 Z"/>
+              <path d="M26 26 L12 42 A22 22 0 0 1 8 29 Z"/>
+            </g>
+            <circle cx="26" cy="26" r="6.5" fill="#2B211A" stroke="#FFF6E8" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="cass-bottom"><i></i><i></i></div>
+      </div>
+    </div>
+
+    <form class="lock-form" id="lockForm" autocomplete="off" novalidate>
+      <label for="lockInput">Gõ biệt danh của em vào đây, băng mới chịu quay</label>
+      <input id="lockInput" type="text" placeholder="Biệt danh của em…" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <p id="lockMsg" aria-live="polite"></p>
+      <button class="btn btn-terra" id="lockBtn" type="submit">Cho băng vào máy</button>
+    </form>
+
+    <p class="lock-foot">
+      <svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true"><path d="M1 9 C 9 2, 16 12, 24 6 S 32 4, 33 5" fill="none" stroke="#8f96ab" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Ga đầu: Hà Nội · Ga cuối: Đà Lạt · Chỉ ngày 08 mới mở
+      <svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true"><path d="M1 9 C 9 2, 16 12, 24 6 S 32 4, 33 5" fill="none" stroke="#8f96ab" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </p>
+  </div>
+</div>
+
+<!-- SAU KHI MỞ KHÓA -->
+<main id="inside" hidden>
+
+  <!-- MÀN 2 — HERO BỘ ĐẾM -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-stars" id="heroStars" aria-hidden="true"></div>
+    <div class="hero-moon" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="label hero-kicker">Chuyến Tàu Cassette 08 · Đang trên đường về Đà Lạt</p>
+      <h2 class="hand hero-title" id="heroTitle">Rốt ơi, hơn 180 ngày rồi, tàu vẫn đang chạy về phía em.</h2>
+
+      <div class="counter" role="group" aria-label="Thời gian hai đứa bên nhau, tính từ ngày 08 tháng 6 năm 2026">
+        <div class="count-cell">
+          <span class="count-num" id="cdDays">000</span>
+          <span class="count-lab">Ngày</span>
+        </div>
+        <div class="count-cell">
+          <span class="count-num" id="cdHours">00</span>
+          <span class="count-lab">Giờ</span>
+        </div>
+        <div class="count-cell">
+          <span class="count-num" id="cdMins">00</span>
+          <span class="count-lab">Phút</span>
+        </div>
+        <div class="count-cell tick">
+          <span class="count-num" id="cdSecs">00</span>
+          <span class="count-lab">Giây</span>
+        </div>
+      </div>
+
+      <p class="hero-sub">Từ ngày <b>08/06</b> — Hà Nội, gần 1.500km đến Đà Lạt, <b>0km</b> trong tim anh.</p>
+    </div>
+
+    <div class="hero-scene" aria-hidden="true">
+      <svg class="hero-rail" viewBox="0 0 400 150" preserveAspectRatio="none" focusable="false">
+        <!-- hai thanh ray cong -->
+        <path d="M-10 118 C 90 96, 210 138, 410 104" fill="none" stroke="#8A5A3B" stroke-width="4" stroke-linecap="round"/>
+        <path d="M-10 132 C 90 110, 210 150, 410 118" fill="none" stroke="#57432C" stroke-width="4" stroke-linecap="round"/>
+        <!-- tà vẹt -->
+        <g stroke="#35594A" stroke-width="5" stroke-linecap="round" opacity=".85">
+          <path d="M22 112 l4 22"/><path d="M66 108 l4 22"/><path d="M112 110 l4 22"/>
+          <path d="M158 116 l4 22"/><path d="M204 122 l4 22"/><path d="M250 124 l4 22"/>
+          <path d="M296 120 l4 22"/><path d="M342 112 l4 22"/><path d="M384 106 l4 22"/>
+        </g>
+      </svg>
+      <div class="train-run">
+        <svg width="118" height="62" viewBox="0 0 118 62" focusable="false">
+          <!-- khói -->
+          <circle cx="26" cy="8" r="5" fill="#FFF6E8" opacity=".35"/>
+          <circle cx="36" cy="4" r="3.4" fill="#FFF6E8" opacity=".25"/>
+          <!-- ống khói + thân tàu -->
+          <rect x="18" y="12" width="9" height="12" rx="2" fill="#2B211A"/>
+          <rect x="8" y="24" width="58" height="24" rx="5" fill="#E2725B"/>
+          <!-- buồng lái -->
+          <rect x="66" y="14" width="30" height="34" rx="5" fill="#1E2436" stroke="#FFF6E8" stroke-opacity=".35" stroke-width="1.5"/>
+          <rect x="72" y="20" width="13" height="12" rx="2.5" fill="#F2C063" class="train-lamp"/>
+          <!-- số hiệu 08 -->
+          <text x="37" y="42" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="14" fill="#FFF6E8">08</text>
+          <!-- đèn đầu tàu -->
+          <circle cx="10" cy="32" r="3.6" fill="#FFD9A0" class="train-lamp"/>
+          <!-- bánh xe -->
+          <circle cx="24" cy="52" r="7" fill="#2B211A" stroke="#FFF6E8" stroke-width="1.6"/>
+          <circle cx="50" cy="52" r="7" fill="#2B211A" stroke="#FFF6E8" stroke-width="1.6"/>
+          <circle cx="82" cy="52" r="7" fill="#2B211A" stroke="#FFF6E8" stroke-width="1.6"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tờ giấy xác nhận (giữ từ Phase 1) -->
+  <section class="after-hero">
+  <div class="sheet">
+    <svg class="stamp-round" width="92" height="92" viewBox="0 0 92 92" aria-hidden="true">
+      <defs><path id="stampArc" d="M46 46 m -33 0 a33 33 0 1 1 66 0 a33 33 0 1 1 -66 0"/></defs>
+      <circle cx="46" cy="46" r="44" fill="none" stroke="#E2725B" stroke-width="2"/>
+      <circle cx="46" cy="46" r="26" fill="none" stroke="#E2725B" stroke-width="1.4"/>
+      <text font-size="10.5" font-weight="700" letter-spacing="2.2" fill="#E2725B">
+        <textPath href="#stampArc">HÀ NỘI — ĐÀ LẠT · NGÀY 08 ·</textPath>
+      </text>
+      <text x="46" y="54" text-anchor="middle" font-family="Dancing Script, cursive" font-weight="700" font-size="24" fill="#E2725B">08</text>
+    </svg>
+
+    <p class="label" style="color:var(--terra)">Băng đã vào máy</p>
+    <h2 class="hand">Đúng là Rốt rồi.</h2>
+    <p>Hơn 180 ngày kể từ ngày 08/06 — ngày hai đứa chính thức là một đôi. Hôm nay, 08/12, là tròn nửa năm. <span class="soft">Cuộn băng này từ giờ là của em, nghe tới đâu thì nghe, tàu ở Hà Nội vẫn chờ.</span></p>
+
+    <div class="washi-row" aria-hidden="true">
+      <span class="washi" style="background:var(--terra)"></span>
+      <span class="washi" style="background:var(--rose)"></span>
+      <span class="washi" style="background:var(--gold)"></span>
+      <span class="washi" style="background:var(--pine)"></span>
+      <span class="washi" style="background:var(--brown)"></span>
+    </div>
+
+    <svg class="doodle" width="150" height="26" viewBox="0 0 150 26" aria-hidden="true">
+      <path d="M4 20 C 30 6, 52 24, 76 13 S 128 6, 146 12" fill="none" stroke="#8A5A3B" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1 6"/>
+      <path d="M132 3 l2.2 4.6 5 .7 -3.6 3.5 .9 5 -4.5 -2.4 -4.5 2.4 .9 -5 -3.6 -3.5 5 -.7 Z" fill="none" stroke="#8A5A3B" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M14 5 c-2.4 -3 -8 -1 -8 2.6 C6 10.4 10 13 14 16 c4 -3 8 -5.6 8 -8.4 C22 4 16.4 2 14 5 Z" fill="none" stroke="#8A5A3B" stroke-width="1.4" stroke-linejoin="round"/>
+    </svg>
+
+    <div class="facts">
+      <span><b>Hân — Rốt</b> · 19 tuổi · Đà Lạt</span>
+      <span><b>Minh — anh của em</b> · 18 tuổi · Hà Nội</span>
+      <span>Chính thức yêu nhau <b>08/06/2026</b> · Kỷ niệm 6 tháng <b>08/12/2026</b></span>
+    </div>
+  </div>
+  </section>
+
+  <!-- MÀN 3 — TIMELINE TRACKLIST TRÊN ĐƯỜNG RAY -->
+  <section class="timeline" aria-labelledby="tlTitle">
+    <div class="tl-head">
+      <p class="label">Đường ray ký ức · Tracklist của cuộn băng</p>
+      <h2 class="hand" id="tlTitle">Từng ga, <span class="accent">từng kỷ niệm</span></h2>
+      <p>Sáu track trên một đường ray — mặt A bắt đầu ở Hà Nội, mặt B kết thúc ở Đà Lạt. Chỗ nào còn khung trắng là chỗ để dành cho ảnh thật của hai đứa.</p>
+    </div>
+
+    <div class="tl-body">
+      <!-- Đường ray uốn dọc + dây băng mỏng chạy song song -->
+      <svg class="tl-rail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M50 0 C 14 14, 86 26, 50 40 C 14 54, 86 66, 50 80 C 26 90, 74 95, 50 100"
+              fill="none" stroke="#57432C" stroke-width="5" vector-effect="non-scaling-stroke" opacity=".55"/>
+        <path d="M50 0 C 14 14, 86 26, 50 40 C 14 54, 86 66, 50 80 C 26 90, 74 95, 50 100"
+              fill="none" stroke="#8A5A3B" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-dasharray="7 6" opacity=".8"/>
+      </svg>
+
+      <!-- SIDE A — HÀ NỘI -->
+      <div class="side-head rv">
+        <svg class="reel-mini" viewBox="0 0 52 52" aria-hidden="true">
+          <circle cx="26" cy="26" r="24" fill="#FFF6E8"/>
+          <g fill="#2B211A">
+            <path d="M26 26 L26 4 A22 22 0 0 1 38 8 Z"/>
+            <path d="M26 26 L45 35 A22 22 0 0 1 34 45 Z"/>
+            <path d="M26 26 L12 42 A22 22 0 0 1 8 29 Z"/>
+          </g>
+          <circle cx="26" cy="26" r="6.5" fill="#2B211A" stroke="#FFF6E8" stroke-width="2"/>
+        </svg>
+        <div>
+          <span class="side-tag">SIDE A</span>
+          <h3>Hà Nội — ga đi</h3>
+          <p>Ba track đầu, phía anh.</p>
+        </div>
+      </div>
+
+      <!-- Track 01 -->
+      <article class="track t-left rv">
+        <span class="node" aria-hidden="true"></span>
+        <div class="t-meta"><span class="t-no">TRACK 01</span><span class="t-date">01/06 · Tết Thiếu nhi</span></div>
+        <h3>Gấu nâu &amp; thỏi son</h3>
+        <p class="t-body">Hân tặng anh <b>deco Discord hình gấu nâu</b>, anh tặng Hân <b>son dưỡng môi</b>. Quà nhỏ thôi, mà là Tết Thiếu nhi đầu tiên hai đứa có nhau để tặng.</p>
+        <figure class="polaroid" style="--tilt:-3deg" tabindex="0" aria-label="Ảnh kỷ niệm: deco Discord gấu nâu và thỏi son dưỡng">
+          <span class="washi-on" style="background:var(--rose)" aria-hidden="true"></span>
+          <img class="polaroid-img" src="./images/1.jpg" alt="Deco Discord gấu nâu và thỏi son dưỡng" decoding="async" />
+          <figcaption>deco gấu nâu của em &amp; thỏi son của anh</figcaption>
+        </figure>
+      </article>
+
+      <!-- Track 02 -->
+      <article class="track t-right rv">
+        <span class="node" aria-hidden="true"></span>
+        <div class="t-meta"><span class="t-no">TRACK 02</span><span class="t-date">Mỗi tối · Leo rank</span></div>
+        <h3>Đường rồng Liên Quân</h3>
+        <p class="t-body">Anh <b>AD</b>, Hân <b>SP Annette</b> — đi đâu em cũng đi cùng. Bá chủ đường rồng không phải vì thắng nhiều, mà vì <b>không ai rời lane của nhau</b>. Có trận anh chơi ngu, hai đứa xin lỗi nhau rồi lại vui tiếp.</p>
+        <figure class="polaroid" style="--tilt:3deg" tabindex="0" aria-label="Ảnh kỷ niệm: ảnh chụp màn hình trận Liên Quân của hai đứa">
+          <span class="washi-on" style="background:var(--gold)" aria-hidden="true"></span>
+          <img class="polaroid-img" src="./images/2.jpg" alt="Ảnh chụp màn hình trận Liên Quân của hai đứa" decoding="async" />
+          <figcaption>một trận đường rồng của hai đứa</figcaption>
+        </figure>
+        <svg class="t-doodle" width="110" height="18" viewBox="0 0 110 18" aria-hidden="true">
+          <path d="M3 13 C 24 4, 44 16, 64 9 S 98 5, 107 8" fill="none" stroke="#8A5A3B" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1 5"/>
+        </svg>
+      </article>
+
+      <!-- Track 03 -->
+      <article class="track t-left rv">
+        <span class="node" aria-hidden="true"></span>
+        <div class="t-meta"><span class="t-no">TRACK 03</span><span class="t-date">Ngày 8 · Hàng tháng</span></div>
+        <h3>Ngày 8 của hai đứa</h3>
+        <p class="t-body">Cứ tới <b>ngày 8</b>, tụi mình lại gửi nhau lời yêu thương — vì 08/06 là ngày hai đứa chính thức là một đôi. Sáu cái vé, sáu tháng, không thiếu tháng nào.</p>
+        <div class="tickets" aria-label="Dải vé từ 08 tháng 6 đến 08 tháng 12">
+          <span class="ticket">08/06</span>
+          <span class="ticket">08/07</span>
+          <span class="ticket">08/08</span>
+          <span class="ticket">08/09</span>
+          <span class="ticket">08/10</span>
+          <span class="ticket">08/11</span>
+          <span class="ticket today">08/12 · hôm nay</span>
+        </div>
+        <svg class="t-doodle" width="120" height="20" viewBox="0 0 120 20" aria-hidden="true">
+          <path d="M10 4 c-2 -2.6 -7 -.8 -7 2.2 C3 8.6 6.4 11 10 14 c3.6 -3 7 -5.4 7 -7.8 C17 3.2 12 1.4 10 4 Z" fill="none" stroke="#8A5A3B" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M24 15 C 48 6, 76 17, 116 8" fill="none" stroke="#8A5A3B" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1 5"/>
+        </svg>
+      </article>
+
+      <!-- Lật băng -->
+      <div class="flip-strip rv" aria-hidden="true">
+        <svg width="130" height="16" viewBox="0 0 130 16" style="display:block;margin:0 auto">
+          <path d="M3 11 C 26 3, 48 14, 70 7 S 118 4, 127 6" fill="none" stroke="#8A5A3B" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1 5"/>
+        </svg>
+        <span class="hand">— lật băng —</span>
+        <p>Hết mặt A. Tàu qua đèo, băng sang mặt B.</p>
+      </div>
+
+      <!-- SIDE B — ĐÀ LẠT -->
+      <div class="side-head side-b rv">
+        <svg class="reel-mini" viewBox="0 0 52 52" aria-hidden="true">
+          <circle cx="26" cy="26" r="24" fill="#FFF6E8"/>
+          <g fill="#2B211A">
+            <path d="M26 26 L26 4 A22 22 0 0 1 38 8 Z"/>
+            <path d="M26 26 L45 35 A22 22 0 0 1 34 45 Z"/>
+            <path d="M26 26 L12 42 A22 22 0 0 1 8 29 Z"/>
+          </g>
+          <circle cx="26" cy="26" r="6.5" fill="#2B211A" stroke="#FFF6E8" stroke-width="2"/>
+        </svg>
+        <div>
+          <span class="side-tag">SIDE B</span>
+          <h3>Đà Lạt — ga đến</h3>
+          <p>Ba track cuối, phía em.</p>
+        </div>
+      </div>
+
+      <!-- Track 04 -->
+      <article class="track t-right rv">
+        <span class="node" aria-hidden="true"></span>
+        <div class="t-meta"><span class="t-no">TRACK 04</span><span class="t-date">Sinh nhật anh · 18 tuổi</span></div>
+        <h3>Sinh nhật 18 đầu tiên có em</h3>
+        <p class="t-body">Sinh nhật 18 đầu tiên có <b>Hân chúc mừng và tặng thật nhiều quà</b>. Mười tám năm trước đó, chưa sinh nhật nào đặc biệt như năm nay.</p>
+        <figure class="polaroid" style="--tilt:4deg" tabindex="0" aria-label="Ảnh kỷ niệm: ảnh sinh nhật 18 tuổi của anh">
+          <span class="washi-on" style="background:var(--terra)" aria-hidden="true"></span>
+          <img class="polaroid-img" src="./images/3.jpg" alt="Bánh và quà sinh nhật 18 tuổi của anh" decoding="async" />
+          <figcaption>bánh &amp; quà sinh nhật 18 của anh</figcaption>
+        </figure>
+      </article>
+
+      <!-- Track 05 -->
+      <article class="track t-left rv">
+        <span class="node" aria-hidden="true"></span>
+        <div class="t-meta"><span class="t-no">TRACK 05</span><span class="t-date">19/11 · Quốc tế Đàn ông</span></div>
+        <h3>Lần đầu được tặng quà ngày này</h3>
+        <p class="t-body">Ngày Quốc tế Đàn ông 19/11 — <b>lần đầu tiên anh được tặng quà</b> ngày này. Vì lần đầu tiên, anh là người đàn ông của một ai đó.</p>
+        <figure class="polaroid" style="--tilt:-2.5deg" tabindex="0" aria-label="Ảnh kỷ niệm: món quà 19 tháng 11 Hân tặng">
+          <span class="washi-on" style="background:var(--pine)" aria-hidden="true"></span>
+          <img class="polaroid-img" src="./images/4.jpg" alt="Món quà 19/11 Hân tặng anh" decoding="async" />
+          <figcaption>món quà 19/11 em tặng anh</figcaption>
+        </figure>
+      </article>
+
+      <!-- Track 06 -->
+      <article class="track t-right rv">
+        <span class="node" aria-hidden="true"></span>
+        <div class="t-meta"><span class="t-no">TRACK 06</span><span class="t-date">08/12 · Hôm nay</span></div>
+        <h3>Tròn 6 tháng</h3>
+        <p class="t-body">Hôm nay, <b>08/12</b> — tròn <b>6 tháng</b>, hơn 180 ngày. Track cuối của cuộn băng này, nhưng tàu thì chưa dừng: ga tiếp theo vẫn đang ở phía trước.</p>
+        <figure class="polaroid" style="--tilt:2deg" tabindex="0" aria-label="Ảnh kỷ niệm: tấm ảnh mới nhất của hai đứa">
+          <span class="washi-on" style="background:var(--rose)" aria-hidden="true"></span>
+          <svg class="stamp-on" width="74" height="74" viewBox="0 0 92 92" aria-hidden="true">
+            <defs><path id="stampArc2" d="M46 46 m -33 0 a33 33 0 1 1 66 0 a33 33 0 1 1 -66 0"/></defs>
+            <circle cx="46" cy="46" r="44" fill="none" stroke="#E2725B" stroke-width="2"/>
+            <circle cx="46" cy="46" r="26" fill="none" stroke="#E2725B" stroke-width="1.4"/>
+            <text font-size="10.5" font-weight="700" letter-spacing="2.2" fill="#E2725B">
+              <textPath href="#stampArc2">HÀ NỘI — ĐÀ LẠT · NGÀY 08 ·</textPath>
+            </text>
+            <text x="46" y="54" text-anchor="middle" font-family="Dancing Script, cursive" font-weight="700" font-size="24" fill="#E2725B">08</text>
+          </svg>
+          <img class="polaroid-img" src="./images/5.jpg" alt="Tấm ảnh mới nhất của hai đứa" decoding="async" />
+          <figcaption>tấm ảnh mới nhất của hai đứa</figcaption>
+        </figure>
+      </article>
+    </div>
+  </section>
+
+  <!-- MÀN 4 — GÓC NHỎ CỦA RỐT -->
+  <section class="corner" aria-labelledby="cornerTitle">
+    <div class="corner-inner">
+      <div class="corner-head rv">
+        <p class="label">Màn 4 · Khoang riêng trên chuyến tàu</p>
+        <h2 class="hand" id="cornerTitle">Góc nhỏ <span class="accent">của Rốt</span></h2>
+        <p>Khoang này <b>Minh</b> để dành riêng cho em: một máy cassette bấm nghe thật, vài thẻ chỉ lật khi em chạm vào, và một xấp phiếu đặc quyền — bốc trúng cái nào, anh thực hiện cái đó.</p>
+      </div>
+
+      <!-- Máy cassette -->
+      <h3 class="corner-sub rv">Máy cassette của hai đứa</h3>
+      <p class="corner-note rv">Bấm Play đi Rốt — bài hát chung của mình, bản gốc, anh để sẵn trong máy rồi.</p>
+      <div class="deck rv" id="deck">
+        <div class="cass-label">
+          <div class="side-row"><span class="side">SIDE A · BÀI HÁT CHUNG</span><span class="mins">BẢN GỐC</span></div>
+          <div class="cass-name">HÂN — HƠN 180 NGÀY</div>
+        </div>
+        <div class="deck-window">
+          <svg class="reel" id="deckReelL" viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx="26" cy="26" r="24" fill="#FFF6E8"/>
+            <g class="spokes" fill="#2B211A">
+              <path d="M26 26 L26 4 A22 22 0 0 1 38 8 Z"/>
+              <path d="M26 26 L45 35 A22 22 0 0 1 34 45 Z"/>
+              <path d="M26 26 L12 42 A22 22 0 0 1 8 29 Z"/>
+            </g>
+            <circle cx="26" cy="26" r="6.5" fill="#2B211A" stroke="#FFF6E8" stroke-width="2"/>
+          </svg>
+          <svg class="reel slow" id="deckReelR" viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx="26" cy="26" r="24" fill="#FFF6E8"/>
+            <g class="spokes" fill="#2B211A">
+              <path d="M26 26 L26 4 A22 22 0 0 1 38 8 Z"/>
+              <path d="M26 26 L45 35 A22 22 0 0 1 34 45 Z"/>
+              <path d="M26 26 L12 42 A22 22 0 0 1 8 29 Z"/>
+            </g>
+            <circle cx="26" cy="26" r="6.5" fill="#2B211A" stroke="#FFF6E8" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div class="deck-now">
+          <p class="deck-song">Lễ Đường</p>
+          <p class="deck-songby">Kai Đinh · bản gốc — bài hát chung của Minh &amp; Hân</p>
+          <p class="deck-track" id="deckTrack">TRACK 01 / 06 · <span>Gấu nâu &amp; thỏi son</span></p>
+          <p class="deck-status" id="deckStatus" aria-live="polite">Băng đã sẵn sàng. Bấm Play để nghe cùng anh nhé.</p>
+        </div>
+
+        <div class="deck-progress" id="deckProgress" role="slider" aria-label="Tiến độ bài hát" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div class="bar" id="deckBar"></div>
+        </div>
+        <div class="deck-times"><span id="deckCur">0:00</span><span id="deckDur">--:--</span></div>
+
+        <div class="deck-controls">
+          <button class="ctl" id="btnRew" type="button" aria-label="Tua lại — về Track 01">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6 L4 12 L11 18 Z M20 6 L13 12 L20 18 Z" fill="currentColor"/></svg>
+          </button>
+          <button class="ctl ctl-main" id="btnPlay" type="button" aria-label="Phát hoặc tạm dừng bài hát">
+            <svg class="ic-play" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg>
+            <svg class="ic-pause" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1" fill="currentColor"/></svg>
+          </button>
+          <button class="ctl" id="btnFf" type="button" aria-label="Tua tới — sang track tiếp theo">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6 L11 12 L4 18 Z M13 6 L20 12 L13 18 Z" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <div class="ctl-lab" aria-hidden="true"><span>Tua lại</span><span class="mid">Phát / Dừng</span><span>Tua tới</span></div>
+
+        <audio id="deckAudio" preload="metadata" src="./music.mp3"></audio>
+      </div>
+
+      <!-- Thẻ lật -->
+      <h3 class="corner-sub rv">Những điều anh thích ở Rốt</h3>
+      <p class="corner-note rv">Sáu thẻ, sáu điều thật lòng của Minh. Chạm vào từng thẻ để lật xem mặt sau nhé, Rốt.</p>
+      <div class="flip-grid" id="flipGrid">
+        <button class="flip rv" type="button" aria-pressed="false" aria-label="Thẻ 1: Giận nhanh, hòa nhanh — chạm để lật">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="f-no">ĐIỀU 01</span>
+              <span class="f-title">Giận nhanh, hòa nhanh</span>
+              <span class="f-hint">chạm để lật thẻ</span>
+            </span>
+            <span class="flip-face flip-back">Em giận nhanh, làm hòa cũng nhanh. Giận anh có một lúc thôi, chứ thương anh thì cả ngày không hết.</span>
+          </span>
+        </button>
+        <button class="flip rv" type="button" aria-pressed="false" aria-label="Thẻ 2: Giọng nói của em — chạm để lật">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="f-no">ĐIỀU 02</span>
+              <span class="f-title">Giọng nói của em</span>
+              <span class="f-hint">chạm để lật thẻ</span>
+            </span>
+            <span class="flip-face flip-back">Những lúc nghe giọng em trước khi đi ngủ, hay lúc vừa thức dậy, luôn là khoảng bình yên nhất trong ngày của anh.</span>
+          </span>
+        </button>
+        <button class="flip rv" type="button" aria-pressed="false" aria-label="Thẻ 3: Sự mạnh mẽ của em — chạm để lật">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="f-no">ĐIỀU 03</span>
+              <span class="f-title">Sự mạnh mẽ của em</span>
+              <span class="f-hint">chạm để lật thẻ</span>
+            </span>
+            <span class="flip-face flip-back">Em tự lập, cố gắng mỗi ngày, mà vẫn giữ được sự dịu dàng dành cho anh. Anh vừa nể em, vừa thương em.</span>
+          </span>
+        </button>
+        <button class="flip rv" type="button" aria-pressed="false" aria-label="Thẻ 4: Annette của anh — chạm để lật">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="f-no">ĐIỀU 04</span>
+              <span class="f-title">Annette của anh</span>
+              <span class="f-hint">chạm để lật thẻ</span>
+            </span>
+            <span class="flip-face flip-back">Em mê Annette — hay đúng hơn, em mê cái cảm giác được đi cạnh, che cho anh cả trận. Anh biết hết đấy.</span>
+          </span>
+        </button>
+        <button class="flip rv" type="button" aria-pressed="false" aria-label="Thẻ 5: Sự kiên nhẫn của em — chạm để lật">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="f-no">ĐIỀU 05</span>
+              <span class="f-title">Sự kiên nhẫn của em</span>
+              <span class="f-hint">chạm để lật thẻ</span>
+            </span>
+            <span class="flip-face flip-back">Yêu xa không dễ, nhưng cách em bình tĩnh lắng nghe, thấu hiểu và luôn cho anh cảm giác an toàn làm anh trân trọng em rất nhiều.</span>
+          </span>
+        </button>
+        <button class="flip rv" type="button" aria-pressed="false" aria-label="Thẻ 6: Treo call qua đêm — chạm để lật">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="f-no">ĐIỀU 06</span>
+              <span class="f-title">Treo call qua đêm</span>
+              <span class="f-hint">chạm để lật thẻ</span>
+            </span>
+            <span class="flip-face flip-back">Anh thích cứ để máy đó, chẳng cần nói gì nhiều mà vẫn biết đầu dây bên kia có em đang thở đều, ngủ cùng anh.</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Bốc thăm đặc quyền -->
+      <h3 class="corner-sub rv">Đặc quyền của Rốt</h3>
+      <p class="corner-note rv">Tám phiếu, chỉ mình em được bốc. Bốc trúng phiếu nào, đọc to lên — Minh nghe thấy là phải thực hiện đấy.</p>
+      <div class="draw-stage rv" aria-live="polite">
+        <p class="d-empty" id="drawEmpty">Phiếu đang úp ở dưới kia. Chạm vào một phiếu bất kỳ, hoặc bấm nút bốc hộ — xem hôm nay Rốt được đặc quyền gì.</p>
+        <p class="draw-result" id="drawResult" hidden>
+          <span class="d-tag" id="drawTag">ĐẶC QUYỀN SỐ 0</span>
+          <span class="d-text" id="drawText"></span>
+          <span class="d-by">— Minh ký nhận, không được chối —</span>
+        </p>
+      </div>
+      <p class="draw-count rv">Đã bốc <b id="drawCount">0</b> / 8 phiếu</p>
+      <div class="ticket-fan rv" id="ticketFan" role="group" aria-label="Xấp phiếu đặc quyền đang úp">
+        <button class="stub" type="button" data-idx="0">?<small>PHIẾU 01</small></button>
+        <button class="stub" type="button" data-idx="1">?<small>PHIẾU 02</small></button>
+        <button class="stub" type="button" data-idx="2">?<small>PHIẾU 03</small></button>
+        <button class="stub" type="button" data-idx="3">?<small>PHIẾU 04</small></button>
+        <button class="stub" type="button" data-idx="4">?<small>PHIẾU 05</small></button>
+        <button class="stub" type="button" data-idx="5">?<small>PHIẾU 06</small></button>
+        <button class="stub" type="button" data-idx="6">?<small>PHIẾU 07</small></button>
+        <button class="stub" type="button" data-idx="7">?<small>PHIẾU 08</small></button>
+      </div>
+      <div class="draw-actions rv">
+        <button class="btn btn-terra" id="btnDraw" type="button">Bốc hộ Rốt một phiếu</button>
+        <button class="btn btn-ghost" id="btnShuffle" type="button" hidden>Trộn lại từ đầu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÀN 5 — THƯ TAY TRONG TỜ J-CARD -->
+  <section class="letter" aria-labelledby="letterTitle">
+    <div class="letter-stars" id="letterStars" aria-hidden="true"></div>
+    <div class="letter-inner">
+      <div class="letter-head rv">
+        <p class="label">Màn 5 · Mặt trong của tờ J-card</p>
+        <h2 class="hand" id="letterTitle">Trong hộp băng còn <span class="accent">một lá thư</span></h2>
+        <p>Đoạn này tàu chạy chậm lại, đèn cũng dịu xuống. Trong hộp cassette, ngoài cuộn băng, <b>Minh</b> còn gấp kèm một tờ J-card — mở nắp ra, rút tờ giấy lên, thư của anh ở trong đó.</p>
+      </div>
+
+      <div class="jcase-stage" id="jcaseStage">
+        <div class="jcase-scene">
+          <div class="jcase">
+            <div class="jcase-tray" aria-hidden="true">
+              <div class="jcard-slip">
+                <span class="j-tag">J-CARD · MẶT TRONG · CHỈ MỘT NGƯỜI ĐƯỢC ĐỌC</span>
+                <span class="j-title">Thư tay cho Hân</span>
+                <span class="j-note">Tờ giấy gấp kèm trong hộp băng, từ Hà Nội gửi vào Đà Lạt.</span>
+              </div>
+            </div>
+            <div class="jcase-lid" aria-hidden="true">
+              <div class="cass-label">
+                <div class="side-row"><span class="side">SIDE A</span><span class="mins">HÀ NỘI → ĐÀ LẠT</span></div>
+                <div class="cass-name">HÂN — HƠN 180 NGÀY</div>
+              </div>
+              <div class="cass-window">
+                <svg class="reel" viewBox="0 0 52 52" aria-hidden="true">
+                  <circle cx="26" cy="26" r="24" fill="#FFF6E8"/>
+                  <g class="spokes" fill="#2B211A">
+                    <path d="M26 26 L26 4 A22 22 0 0 1 38 8 Z"/>
+                    <path d="M26 26 L45 35 A22 22 0 0 1 34 45 Z"/>
+                    <path d="M26 26 L12 42 A22 22 0 0 1 8 29 Z"/>
+                  </g>
+                  <circle cx="26" cy="26" r="6.5" fill="#2B211A" stroke="#FFF6E8" stroke-width="2"/>
+                </svg>
+                <svg class="reel slow" viewBox="0 0 52 52" aria-hidden="true">
+                  <circle cx="26" cy="26" r="24" fill="#FFF6E8"/>
+                  <g class="spokes" fill="#2B211A">
+                    <path d="M26 26 L26 4 A22 22 0 0 1 38 8 Z"/>
+                    <path d="M26 26 L45 35 A22 22 0 0 1 34 45 Z"/>
+                    <path d="M26 26 L12 42 A22 22 0 0 1 8 29 Z"/>
+                  </g>
+                  <circle cx="26" cy="26" r="6.5" fill="#2B211A" stroke="#FFF6E8" stroke-width="2"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-terra btn-open-letter" id="btnOpenLetter" type="button">Mở hộp băng — rút thư ra</button>
+        <p class="jcase-hint">Chạm vào nút, nắp hộp mở ra và tờ J-card sẽ rút lên.</p>
+      </div>
+
+      <article class="letter-paper" id="letterPaper" aria-label="Lá thư tay của Minh gửi Hân">
+        <span class="washi-on" aria-hidden="true"></span>
+        <div class="letter-meta">
+          <span class="m-tag">J-CARD · THƯ TAY</span>
+          <span class="m-from">Minh — Hà Nội, gửi Hân — Đà Lạt</span>
+        </div>
+        <div class="letter-controls">
+          <p class="letter-status" id="letterStatus" aria-live="polite">Thư vẫn đang gấp trong hộp băng, chờ em mở.</p>
+          <button class="btn btn-terra letter-fast" id="btnFastRead" type="button" hidden>Đọc nhanh — hiện toàn bộ thư</button>
+          <button class="btn btn-ghost letter-replay" id="btnReplay" type="button" hidden>Đọc lại từ đầu</button>
+        </div>
+        <div class="letter-body" id="letterBody">
+          <p class="lp lp-salut">Gửi Hân,</p>
+          <p class="lp">Có những ngày anh nhìn đồng hồ và thấy 183 ngày trôi qua nhanh đến mức không kịp chớp mắt, nhưng cũng có những khoảnh khắc ở xa nhau, một tin nhắn của em thôi cũng đủ làm cả buổi chiều của anh chậm lại.</p>
+          <p class="lp">Người ta hay nói yêu xa là đếm từng cây số, còn anh từ ngày 08/06 lại quen cách đếm những ngày mùng 8. Giữa Hà Nội nhiều tiếng còi xe và Đà Lạt se lạnh, có một nhịp nối rất riêng mà chỉ hai đứa hiểu — từ con gấu nâu đầu tháng Sáu, từ những đêm em kiên nhẫn đi sau anh trên đường rồng, đến cả những lúc anh vụng về làm em dỗi rồi lại tự thấy thương em hơn lúc nào hết.</p>
+          <p class="lp">Năm nay anh tròn mười tám, và lần đầu tiên trong đời anh biết cảm giác được một người ở tận phương Nam nhớ tới, chúc mừng, và dành cho mình những món quà nhỏ đầy dịu dàng. Em từng chọn cuộn băng cassette mà chưa cần biết nó sẽ nằm ở đâu — hóa ra từ đầu, em đã vô tình chọn đúng thứ giữ trọn vẹn nhất nhịp đập của chuyến tàu này.</p>
+          <p class="lp">Sáu tháng có thể chưa dài nếu so với cả một đời, nhưng với anh, nó đủ để chắc chắn rằng: dù đường ray ngoài kia có xa thế nào, điểm anh luôn muốn hướng về vẫn là em. Không phải chỉ 180 ngày nữa, mà là thật nhiều lần 180 ngày về sau, khi mình gặp nhau ngoài đời thật chứ không chỉ qua màn hình.</p>
+          <p class="lp">Cảm ơn em vì đã bước vào thế giới của anh, và ở lại đủ lâu để thành nhà.</p>
+          <p class="lp lp-sign">Thương em nhiều lắm,</p>
+          <p class="lp lp-name">Minh</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- MÀN 6 — KẾT, LẬT SANG SIDE B -->
+  <section class="finale" aria-labelledby="finaleTitle">
+    <div class="finale-stars" id="finaleStars" aria-hidden="true"></div>
+    <div class="finale-inner">
+      <div class="finale-head rv">
+        <p class="label">Màn 6 · Cuộn băng này chưa hết đâu</p>
+        <h2 class="hand" id="finaleTitle">Ga tiếp theo: <span class="accent">1 năm.</span></h2>
+        <p>Sáu tháng là một ga thôi, Rốt. Tàu vẫn còn chạy dài — đây là <b>bảng giờ tàu</b> của hai đứa trong chặng tiếp theo, Minh ghi sẵn vào mặt B rồi.</p>
+      </div>
+
+      <div class="milestones">
+        <div class="mile rv">
+          <span class="m-dot" aria-hidden="true"></span>
+          <span class="m-date">08/01</span>
+          <span class="m-what"><b>7 tháng</b>Ga đầu tiên của mặt B — lại một ngày 8 nữa của hai đứa.</span>
+        </div>
+        <div class="mile rv">
+          <span class="m-dot" aria-hidden="true"></span>
+          <span class="m-date">08/06</span>
+          <span class="m-what"><b>1 năm</b>Tròn một vòng kể từ ngày 08/06 — ga lớn nhất của chặng này.</span>
+        </div>
+        <div class="mile mile-promise rv">
+          <span class="m-dot" aria-hidden="true"></span>
+          <div>
+            <p class="m-quote">“Một ngày gặp nhau thật, không qua màn hình”</p>
+            <p class="m-sub">Ga này chưa ghi ngày — vì ngày nào tới, ngày đó là ngày đẹp nhất của anh.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tapeflip-block rv">
+        <p class="tapeflip-line">Hết Side A. Lật băng sang Side B nhé.</p>
+        <button class="tapeflip" id="tapeFlip" type="button" aria-pressed="false" aria-label="Băng cassette mặt A — chạm để lật sang mặt B">
+          <span class="tapeflip-scene" aria-hidden="true">
+            <span class="tapeflip-inner">
+              <span class="tapeface tapeface-front">
+                <span class="cass-label">
+                  <span class="side-row"><span class="side">SIDE A</span><span class="mins">HÀ NỘI → ĐÀ LẠT</span></span>
+                  <span class="cass-name">HÂN — HƠN 180 NGÀY</span>
+                </span>
+                <span class="cass-window">
+                  <svg class="reel" viewBox="0 0 52 52" aria-hidden="true">
+                    <circle cx="26" cy="26" r="24" fill="#FFF6E8"/>
+                    <g class="spokes" fill="#2B211A">
+                      <path d="M26 26 L26 4 A22 22 0 0 1 38 8 Z"/>
+                      <path d="M26 26 L45 35 A22 22 0 0 1 34 45 Z"/>
+                      <path d="M26 26 L12 42 A22 22 0 0 1 8 29 Z"/>
+                    </g>
+                    <circle cx="26" cy="26" r="6.5" fill="#2B211A" stroke="#FFF6E8" stroke-width="2"/>
+                  </svg>
+                  <svg class="reel slow" viewBox="0 0 52 52" aria-hidden="true">
+                    <circle cx="26" cy="26" r="24" fill="#FFF6E8"/>
+                    <g class="spokes" fill="#2B211A">
+                      <path d="M26 26 L26 4 A22 22 0 0 1 38 8 Z"/>
+                      <path d="M26 26 L45 35 A22 22 0 0 1 34 45 Z"/>
+                      <path d="M26 26 L12 42 A22 22 0 0 1 8 29 Z"/>
+                    </g>
+                    <circle cx="26" cy="26" r="6.5" fill="#2B211A" stroke="#FFF6E8" stroke-width="2"/>
+                  </svg>
+                </span>
+              </span>
+              <span class="tapeface tapeface-back">
+                <span class="cass-label">
+                  <span class="side-row"><span class="side">SIDE B</span><span class="mins">ĐÀ LẠT · 1 NĂM TỚI</span></span>
+                  <span class="cass-name">HÂN — 1 NĂM TỚI</span>
+                </span>
+                <span class="cass-window">
+                  <svg class="reel" viewBox="0 0 52 52" aria-hidden="true">
+                    <circle cx="26" cy="26" r="24" fill="#FFF6E8"/>
+                    <g class="spokes" fill="#2B211A">
+                      <path d="M26 26 L26 4 A22 22 0 0 1 38 8 Z"/>
+                      <path d="M26 26 L45 35 A22 22 0 0 1 34 45 Z"/>
+                      <path d="M26 26 L12 42 A22 22 0 0 1 8 29 Z"/>
+                    </g>
+                    <circle cx="26" cy="26" r="6.5" fill="#2B211A" stroke="#FFF6E8" stroke-width="2"/>
+                  </svg>
+                  <svg class="reel slow" viewBox="0 0 52 52" aria-hidden="true">
+                    <circle cx="26" cy="26" r="24" fill="#FFF6E8"/>
+                    <g class="spokes" fill="#2B211A">
+                      <path d="M26 26 L26 4 A22 22 0 0 1 38 8 Z"/>
+                      <path d="M26 26 L45 35 A22 22 0 0 1 34 45 Z"/>
+                      <path d="M26 26 L12 42 A22 22 0 0 1 8 29 Z"/>
+                    </g>
+                    <circle cx="26" cy="26" r="6.5" fill="#2B211A" stroke="#FFF6E8" stroke-width="2"/>
+                  </svg>
+                </span>
+              </span>
+            </span>
+          </span>
+        </button>
+        <p class="tapeflip-hint" id="tapeFlipHint">Chạm vào cuộn băng để lật mặt — mặt B là chặng 1 năm tới đấy.</p>
+      </div>
+
+      <div class="heart-zone rv">
+        <button class="btn btn-terra btn-heart" id="btnHeart" type="button">Thả một trái tim về Đà Lạt</button>
+        <p class="heart-note">— từ <b>Minh</b>, ở Hà Nội: bấm một cái, tim bay thẳng về phía em, không ghé ga nào khác đâu.</p>
+      </div>
+
+      <div class="finale-sent" id="finaleSent" role="status" aria-live="polite" hidden>
+        <span class="s-tag">Side B: 1 năm tới — Ga tiếp theo</span>
+        <p class="s-msg">Đã gửi. Đà Lạt chắc chắn đã nhận được rồi.</p>
+        <p class="s-sub">Tim của Minh thì lúc nào chẳng ở ga đến. Hẹn em ở ga 1 năm nhé, Rốt.</p>
+      </div>
+
+      <p class="finale-sign">
+        <svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true"><path d="M1 9 C 9 2, 16 12, 24 6 S 32 4, 33 5" fill="none" stroke="#8f96ab" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Chuyến Tàu Cassette 08 · Side B đang quay
+        <svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true"><path d="M1 9 C 9 2, 16 12, 24 6 S 32 4, 33 5" fill="none" stroke="#8f96ab" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </p>
+    </div>
+    <div class="finale-fx" id="finaleFx" aria-hidden="true"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/* Sao trên nền đêm của màn khóa */
+var ls = document.getElementById("lockStars");
+for (var i = 0; i < 26; i++) {
+  var s = document.createElement("i");
+  s.style.left = (Math.random() * 100) + "%";
+  s.style.top = (Math.random() * 100) + "%";
+  s.style.animationDelay = (Math.random() * 3) + "s";
+  ls.appendChild(s);
+}
+
+/* Sao trên nền đêm của Hero — ít hơn, nhấp nháy chậm hơn màn khóa */
+var hs = document.getElementById("heroStars");
+for (var j = 0; j < 30; j++) {
+  var hstar = document.createElement("i");
+  hstar.style.left = (Math.random() * 100) + "%";
+  hstar.style.top = (Math.random() * 62) + "%";
+  hstar.style.animationDelay = (Math.random() * 5) + "s";
+  hs.appendChild(hstar);
+}
+
+/* — Màn 2: bộ đếm realtime từ 08/06/2026 00:00 (giờ Việt Nam) — */
+var START = new Date("2026-06-08T00:00:00+07:00").getTime();
+var cdDays = document.getElementById("cdDays"),
+    cdHours = document.getElementById("cdHours"),
+    cdMins = document.getElementById("cdMins"),
+    cdSecs = document.getElementById("cdSecs"),
+    counterStarted = false;
+function pad2(n){ return (n < 10 ? "0" : "") + n; }
+function tickCounter(){
+  var diff = Date.now() - START;
+  if (diff < 0) diff = 0;
+  var d = Math.floor(diff / 86400000),
+      h = Math.floor(diff % 86400000 / 3600000),
+      m = Math.floor(diff % 3600000 / 60000),
+      sec = Math.floor(diff % 60000 / 1000);
+  cdDays.textContent = d;
+  cdHours.textContent = pad2(h);
+  cdMins.textContent = pad2(m);
+  cdSecs.textContent = pad2(sec);
+}
+function startCounter(){
+  if (counterStarted) return;
+  counterStarted = true;
+  tickCounter();
+  setInterval(tickCounter, 1000);
+}
+
+/* — Màn khóa: 3 trạng thái rỗng / sai / đúng — */
+var lock  = document.getElementById("lock"),
+    form  = document.getElementById("lockForm"),
+    input = document.getElementById("lockInput"),
+    msg   = document.getElementById("lockMsg"),
+    btn   = document.getElementById("lockBtn"),
+    wrap  = document.getElementById("cassetteWrap"),
+    reelL = document.getElementById("reelL"),
+    reelR = document.getElementById("reelR"),
+    inside = document.getElementById("inside"),
+    opening = false;
+
+/* Chuẩn hoá: không phân biệt hoa thường, có/không dấu tiếng Việt */
+function norm(t){
+  return t.toLowerCase()
+          .normalize("NFD")
+          .replace(/[̀-ͯ]/g, "")
+          .replace(/đ/g, "d")
+          .replace(/\s+/g, " ")
+          .trim();
+}
+function animateWrap(cls){
+  wrap.classList.remove("shake", "nudge");
+  void wrap.offsetWidth; /* ép reflow để chạy lại animation */
+  wrap.classList.add(cls);
+}
+function setMsg(text, kind){
+  msg.textContent = text;
+  msg.className = kind || "";
+}
+function openSite(){
+  lock.classList.add("open");
+  document.body.classList.remove("locked"); /* mở khóa cuộn trang */
+  inside.hidden = false;
+  startCounter(); /* bộ đếm Hero bắt đầu chạy ngay khi tàu mở */
+  window.scrollTo(0, 0);
+  var h = inside.querySelector("h2");
+  if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  setTimeout(function(){ lock.style.display = "none"; }, reduce ? 60 : 850);
+}
+function beginUnlock(){
+  if (opening) return;
+  opening = true;
+  input.removeAttribute("aria-invalid");
+  reelL.classList.add("spinning");
+  reelR.classList.add("spinning");
+  wrap.classList.add("train"); /* băng rung nhẹ như tàu chạy */
+  btn.disabled = true;
+  btn.textContent = "Băng đang quay…";
+  setMsg("Đúng là Rốt rồi. Băng đang quay, tàu rung nhẹ rồi chạy đây…", "ok");
+  setTimeout(function(){
+    wrap.classList.remove("train");
+    openSite();
+  }, reduce ? 120 : 1500);
+}
+
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+  if (opening) return;
+  var v = norm(input.value);
+
+  /* Trạng thái rỗng */
+  if (v === "") {
+    animateWrap("nudge");
+    input.setAttribute("aria-invalid", "true");
+    setMsg("Chưa có chữ nào nè — gõ biệt danh của em vào ô trên nhé.", "hint");
+    input.focus();
+    return;
+  }
+  /* Trạng thái đúng */
+  if (v === "rot") { beginUnlock(); return; }
+  /* Trạng thái sai */
+  animateWrap("shake");
+  input.setAttribute("aria-invalid", "true");
+  setMsg("Sai rồi, người khác không vào được đâu.", "err");
+  input.select();
+});
+
+/* Gõ lại thì xoá trạng thái lỗi */
+input.addEventListener("input", function(){
+  if (opening) return;
+  input.removeAttribute("aria-invalid");
+  if (msg.className === "err" || msg.className === "hint") setMsg("", "");
+});
+
+/* — Màn 3: các Track hiện dần khi cuộn tới (nhẹ, tắt khi giảm chuyển động) — */
+var rvEls = document.querySelectorAll(".rv");
+if (!reduce && "IntersectionObserver" in window) {
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.12 });
+  rvEls.forEach(function(el){ io.observe(el); });
+} else {
+  rvEls.forEach(function(el){ el.classList.add("in"); el.classList.remove("rv"); });
+}
+
+/* — Polaroid: chạm / bấm để ảnh thẳng lại và phóng nhẹ, chạm lại thì thả ra — */
+document.querySelectorAll(".polaroid").forEach(function(p){
+  p.addEventListener("click", function(){ p.classList.toggle("straight"); });
+  p.addEventListener("keydown", function(e){
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); p.classList.toggle("straight"); }
+  });
+  p.addEventListener("blur", function(){ p.classList.remove("straight"); });
+});
+
+/* ============================================================
+   MÀN 4 — Máy cassette: Play/Pause thật trên file ./music.mp3
+   Rewind về Track 01, Fast Forward sang track tiếp theo,
+   cuộn băng quay theo trạng thái phát. Track ở đây là
+   6 track kỷ niệm của băng.
+   ============================================================ */
+var DECK_TRACKS = [
+  "Gấu nâu & thỏi son",
+  "Đường rồng Liên Quân",
+  "Ngày 8 của hai đứa",
+  "Sinh nhật 18 của Minh",
+  "19/11 — lần đầu được tặng quà",
+  "08/12 — tròn 6 tháng"
+];
+var deck      = document.getElementById("deck"),
+    audio     = document.getElementById("deckAudio"),
+    btnPlay   = document.getElementById("btnPlay"),
+    btnRew    = document.getElementById("btnRew"),
+    btnFf     = document.getElementById("btnFf"),
+    dStatus   = document.getElementById("deckStatus"),
+    dTrack    = document.getElementById("deckTrack"),
+    dBar      = document.getElementById("deckBar"),
+    dProgress = document.getElementById("deckProgress"),
+    dCur      = document.getElementById("deckCur"),
+    dDur      = document.getElementById("deckDur"),
+    trackIdx  = 0,
+    audioBroken = false,
+    srcSet = true;
+/* File nhạc bản gốc gắn trong thẻ <audio>: ./music.mp3 */
+var AUDIO_SRC = "./music.mp3";
+
+function fmtTime(sec){
+  if (!isFinite(sec) || sec == null) return "--:--";
+  sec = Math.max(0, Math.floor(sec));
+  return Math.floor(sec / 60) + ":" + pad2(sec % 60);
+}
+function setStatus(text, warn){
+  dStatus.textContent = text;
+  dStatus.classList.toggle("warn", !!warn);
+}
+function showTrack(){
+  dTrack.innerHTML = "TRACK " + pad2(trackIdx + 1) + " / 06 · <span></span>";
+  dTrack.querySelector("span").textContent = DECK_TRACKS[trackIdx];
+}
+function seekFlash(){
+  if (reduce) return;
+  deck.classList.add("seeking");
+  setTimeout(function(){ deck.classList.remove("seeking"); }, 600);
+}
+showTrack();
+
+btnPlay.addEventListener("click", function(){
+  if (!srcSet) { srcSet = true; audio.src = AUDIO_SRC; audio.load(); }
+  if (audio.error) audioBroken = true;
+  if (audioBroken) {
+    setStatus("Máy chưa tải được bài hát lúc này — Rốt thử bấm Play lại một lần nữa nhé.", true);
+    return;
+  }
+  if (audio.paused) {
+    var p = audio.play();
+    if (p && p.catch) p.catch(function(){
+      if (audio.error) {
+        audioBroken = true;
+        setStatus("Máy chưa tải được bài hát lúc này — Rốt thử bấm Play lại một lần nữa nhé.", true);
+      } else {
+        setStatus("Máy chưa phát được lúc này — Rốt thử bấm Play lại một lần nữa nhé.", true);
+      }
+    });
+  } else {
+    audio.pause();
+  }
+});
+audio.addEventListener("play", function(){
+  deck.classList.add("playing");
+  btnPlay.setAttribute("aria-label", "Tạm dừng bài hát");
+  setStatus("Đang phát cho Rốt nghe… ngồi cạnh anh một lúc nhé.");
+});
+audio.addEventListener("pause", function(){
+  deck.classList.remove("playing");
+  btnPlay.setAttribute("aria-label", "Phát bài hát");
+  if (!audio.ended) setStatus("Đang dừng ở " + fmtTime(audio.currentTime) + " — bấm Play, băng quay tiếp.");
+});
+function syncDuration(){
+  if (isFinite(audio.duration) && audio.duration > 0) {
+    dDur.textContent = fmtTime(audio.duration);
+  }
+}
+syncDuration();
+audio.addEventListener("loadedmetadata", syncDuration);
+audio.addEventListener("durationchange", syncDuration);
+audio.addEventListener("timeupdate", function(){
+  dCur.textContent = fmtTime(audio.currentTime);
+  if (isFinite(audio.duration) && audio.duration > 0) {
+    syncDuration();
+    var pct = (audio.currentTime / audio.duration) * 100;
+    dBar.style.width = pct + "%";
+    dProgress.setAttribute("aria-valuenow", Math.round(pct));
+  }
+});
+audio.addEventListener("ended", function(){
+  deck.classList.remove("playing");
+  if (trackIdx < DECK_TRACKS.length - 1) {
+    trackIdx++;
+    showTrack();
+    setStatus("Hết một track — băng tự sang Track " + pad2(trackIdx + 1) + ". Bấm Play để nghe tiếp nhé, Rốt.");
+  } else {
+    setStatus("Nghe hết cuộn băng rồi. Tua lại về Track 01 nghe từ đầu với anh không, Rốt?");
+  }
+});
+audio.addEventListener("error", function(){
+  /* Chỉ báo lỗi khi sự kiện lỗi thật sự thuộc về thẻ audio / source của nó,
+     tránh báo sai khi một tài nguyên con khác lỗi. */
+  if (audio.error) {
+    audioBroken = true;
+    deck.classList.remove("playing");
+    setStatus("Máy chưa tải được bài hát lúc này — Rốt thử tải lại trang rồi bấm Play nhé.", true);
+  }
+}, true);
+
+/* Rewind: về Track 01 + tua bài về 0 */
+btnRew.addEventListener("click", function(){
+  trackIdx = 0;
+  showTrack();
+  seekFlash();
+  try { audio.currentTime = 0; } catch (e) {}
+  dBar.style.width = "0%";
+  dCur.textContent = "0:00";
+  setStatus("Đã tua về Track 01 — nơi mọi thứ bắt đầu, ngày 01/06.");
+});
+/* Fast Forward: nhảy sang track tiếp theo (hết băng thì quay vòng về 01) */
+btnFf.addEventListener("click", function(){
+  trackIdx = (trackIdx + 1) % DECK_TRACKS.length;
+  showTrack();
+  seekFlash();
+  if (isFinite(audio.duration) && audio.duration > 0) {
+    try { audio.currentTime = Math.min(audio.currentTime + 10, audio.duration); } catch (e) {}
+  }
+  setStatus(trackIdx === 0
+    ? "Hết băng rồi — tua vòng về Track 01."
+    : "Đã nhảy sang Track " + pad2(trackIdx + 1) + " · " + DECK_TRACKS[trackIdx] + ".");
+});
+/* Bấm vào thanh tiến độ để tua tới đoạn đó */
+function seekTo(clientX){
+  if (!isFinite(audio.duration) || audio.duration <= 0) return;
+  var r = dProgress.getBoundingClientRect();
+  var ratio = (clientX - r.left) / r.width;
+  ratio = Math.min(1, Math.max(0, ratio));
+  try { audio.currentTime = ratio * audio.duration; } catch (e) {}
+}
+dProgress.addEventListener("click", function(e){ seekTo(e.clientX); });
+dProgress.addEventListener("keydown", function(e){
+  if (!isFinite(audio.duration) || audio.duration <= 0) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); try { audio.currentTime = Math.min(audio.currentTime + 10, audio.duration); } catch (err) {} }
+  if (e.key === "ArrowLeft")  { e.preventDefault(); try { audio.currentTime = Math.max(audio.currentTime - 10, 0); } catch (err) {} }
+});
+
+/* — Thẻ lật: chạm để lật qua lại, spring bằng CSS — */
+document.querySelectorAll(".flip").forEach(function(card){
+  card.addEventListener("click", function(){
+    var on = card.classList.toggle("flipped");
+    card.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+});
+
+/* — Bốc thăm "Đặc quyền của Rốt": 8 phiếu úp, bốc là lật mở — */
+var PRIVILEGES = [
+  "Được giận 5 phút, anh dỗ 50 phút",
+  "Một cái decor Discord xíu xinh — Minh trả",
+  "Được bắt Minh hát 'Lễ Đường' cho em nghe, hát dở cũng không được trốn",
+  "Được chọn bài hát cho cả tuần, anh không được cãi",
+  "Được anh voice chơm má 30 cái",
+  "Thắng một trận cãi nhau vô điều kiện — anh nhận thua trước",
+  "Một trend TikTok em muốn anh quay cho em xem",
+  "Được Minh thương thêm 6 tháng nữa — rồi tự động gia hạn"
+];
+var stubs      = Array.prototype.slice.call(document.querySelectorAll(".stub")),
+    drawn      = {},
+    drawnTotal = 0,
+    drawEmpty  = document.getElementById("drawEmpty"),
+    drawResult = document.getElementById("drawResult"),
+    drawTag    = document.getElementById("drawTag"),
+    drawText   = document.getElementById("drawText"),
+    drawCount  = document.getElementById("drawCount"),
+    btnDraw    = document.getElementById("btnDraw"),
+    btnShuffle = document.getElementById("btnShuffle");
+
+function revealTicket(idx){
+  if (drawn[idx]) return;
+  drawn[idx] = true;
+  drawnTotal++;
+  stubs[idx].classList.add("drawn");
+  stubs[idx].setAttribute("aria-disabled", "true");
+  drawEmpty.hidden = true;
+  drawResult.hidden = false;
+  drawTag.textContent = "ĐẶC QUYỀN SỐ " + pad2(idx + 1) + " / 08";
+  drawText.textContent = PRIVILEGES[idx];
+  drawCount.textContent = drawnTotal;
+  if (!reduce) {
+    drawResult.classList.remove("pop");
+    void drawResult.offsetWidth; /* chạy lại hiệu ứng nảy */
+    drawResult.classList.add("pop");
+  }
+  if (drawnTotal >= PRIVILEGES.length) {
+    btnDraw.disabled = true;
+    btnDraw.textContent = "Rốt bốc hết 8 phiếu rồi";
+    btnShuffle.hidden = false;
+  }
+}
+stubs.forEach(function(stub){
+  stub.addEventListener("click", function(){
+    revealTicket(parseInt(stub.getAttribute("data-idx"), 10));
+  });
+});
+btnDraw.addEventListener("click", function(){
+  var left = [];
+  stubs.forEach(function(stub, i){ if (!drawn[i]) left.push(i); });
+  if (!left.length) return;
+  revealTicket(left[Math.floor(Math.random() * left.length)]);
+});
+btnShuffle.addEventListener("click", function(){
+  drawn = {};
+  drawnTotal = 0;
+  stubs.forEach(function(stub){
+    stub.classList.remove("drawn");
+    stub.removeAttribute("aria-disabled");
+  });
+  drawResult.hidden = true;
+  drawEmpty.hidden = false;
+  drawCount.textContent = "0";
+  btnDraw.disabled = false;
+  btnDraw.textContent = "Bốc hộ Rốt một phiếu";
+  btnShuffle.hidden = true;
+});
+
+/* ============================================================
+   MÀN 5 — Thư tay trong tờ J-card: mở nắp hộp băng (spring),
+   tờ J-card rút ra, lá thư trượt lên rồi gõ chữ từng chữ.
+   Nút "Đọc nhanh" hiện ngay toàn bộ thư. Khi người dùng chọn
+   giảm chuyển động: hộp mở sẵn, thư hiện đầy đủ, không gõ chữ.
+   ============================================================ */
+var letterStars = document.getElementById("letterStars");
+for (var k = 0; k < 18; k++) {
+  var lstar = document.createElement("i");
+  lstar.style.left = (Math.random() * 100) + "%";
+  lstar.style.top = (Math.random() * 100) + "%";
+  lstar.style.animationDelay = (Math.random() * 5) + "s";
+  letterStars.appendChild(lstar);
+}
+
+var jStage     = document.getElementById("jcaseStage"),
+    btnOpen    = document.getElementById("btnOpenLetter"),
+    paper      = document.getElementById("letterPaper"),
+    lStatus    = document.getElementById("letterStatus"),
+    btnFast    = document.getElementById("btnFastRead"),
+    btnReplay  = document.getElementById("btnReplay"),
+    lpParas    = Array.prototype.slice.call(document.querySelectorAll("#letterBody .lp")),
+    lpFull     = lpParas.map(function(p){ return p.textContent; }),
+    letterOpen = false,
+    twTimer    = null,
+    twPara     = 0,
+    twChar     = 0,
+    twTyping   = false;
+
+function twStop(){
+  if (twTimer) { clearTimeout(twTimer); twTimer = null; }
+  twTyping = false;
+}
+function twCaret(p){
+  var c = document.createElement("span");
+  c.className = "tw-caret";
+  c.setAttribute("aria-hidden", "true");
+  p.appendChild(c);
+  return c;
+}
+function showFullLetter(doneMsg){
+  twStop();
+  lpParas.forEach(function(p, i){ p.textContent = lpFull[i]; });
+  btnFast.hidden = true;
+  btnReplay.hidden = reduce ? true : false;
+  lStatus.textContent = doneMsg || "Đã hiện toàn bộ thư — đọc thong thả nhé, Rốt.";
+}
+function twStep(){
+  if (twPara >= lpParas.length) {
+    showFullLetter("Thư đã viết xong rồi. Thương em.");
+    return;
+  }
+  var p = lpParas[twPara], full = lpFull[twPara];
+  if (twChar <= full.length) {
+    p.textContent = full.slice(0, twChar);
+    twCaret(p);
+    var ch = full.charAt(twChar - 1), delay = 13;
+    if (ch === "." || ch === "!" || ch === "…") delay = 190;
+    else if (ch === "," || ch === ":" || ch === "—") delay = 80;
+    twChar++;
+    twTimer = setTimeout(twStep, delay);
+  } else {
+    p.textContent = full;
+    twPara++;
+    twChar = 0;
+    twTimer = setTimeout(twStep, 340);
+  }
+}
+function startTyping(){
+  twStop();
+  lpParas.forEach(function(p){ p.textContent = ""; });
+  twPara = 0; twChar = 0; twTyping = true;
+  btnFast.hidden = false;
+  btnReplay.hidden = true;
+  lStatus.textContent = "Minh đang viết thư cho em, từng chữ một…";
+  twTimer = setTimeout(twStep, 200);
+}
+btnFast.addEventListener("click", function(){ showFullLetter(); });
+btnReplay.addEventListener("click", function(){
+  startTyping();
+  paper.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+});
+btnOpen.addEventListener("click", function(){
+  if (letterOpen) return;
+  letterOpen = true;
+  jStage.classList.add("open");
+  btnOpen.disabled = true;
+  btnOpen.textContent = "Hộp băng đã mở";
+  lStatus.textContent = "Tờ J-card đang rút ra…";
+  setTimeout(function(){
+    paper.classList.remove("tucked");
+    paper.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    if (reduce) { showFullLetter("Thư đã mở sẵn cho em — đọc thong thả nhé, Rốt."); }
+    else { setTimeout(startTyping, 260); }
+  }, reduce ? 60 : 520);
+});
+
+/* Trạng thái ban đầu: giảm chuyển động thì mở sẵn hộp và hiện
+   đủ thư ngay; bình thường thì thư gấp trong hộp, chờ mở. */
+if (reduce) {
+  letterOpen = true;
+  jStage.classList.add("open");
+  btnOpen.disabled = true;
+  btnOpen.textContent = "Hộp băng đã mở";
+  lStatus.textContent = "Thư đã mở sẵn cho em — đọc thong thả nhé, Rốt.";
+  btnFast.hidden = true;
+  btnReplay.hidden = true;
+} else {
+  paper.classList.add("tucked");
+}
+
+/* ============================================================
+   MÀN 6 — Kết, lật sang Side B: lật băng bằng spring,
+   nút "Thả một trái tim về Đà Lạt" — tim bay lên + confetti
+   khoảng 120 mảnh rơi trong 2.5 giây rồi dọn sạch hoàn toàn,
+   hiện lời xác nhận Side B. Giảm chuyển động: không tim bay,
+   không confetti, chỉ hiện ngay lời xác nhận.
+   ============================================================ */
+var finaleStars = document.getElementById("finaleStars");
+for (var f = 0; f < 18; f++) {
+  var fstar = document.createElement("i");
+  fstar.style.left = (Math.random() * 100) + "%";
+  fstar.style.top = (Math.random() * 100) + "%";
+  fstar.style.animationDelay = (Math.random() * 5) + "s";
+  finaleStars.appendChild(fstar);
+}
+
+/* — Lật băng Side A → Side B khi chạm — */
+var tapeFlip = document.getElementById("tapeFlip"),
+    tapeHint = document.getElementById("tapeFlipHint");
+tapeFlip.addEventListener("click", function(){
+  var on = tapeFlip.classList.toggle("flipped");
+  tapeFlip.setAttribute("aria-pressed", on ? "true" : "false");
+  tapeFlip.setAttribute("aria-label", on
+    ? "Băng cassette mặt B — chạm để lật lại mặt A"
+    : "Băng cassette mặt A — chạm để lật sang mặt B");
+  tapeHint.textContent = on
+    ? "Đây là mặt B — chặng 1 năm tới của hai đứa. Chạm lại để quay về mặt A."
+    : "Chạm vào cuộn băng để lật mặt — mặt B là chặng 1 năm tới đấy.";
+});
+
+/* — Thả tim về Đà Lạt — */
+var btnHeart  = document.getElementById("btnHeart"),
+    sentBox   = document.getElementById("finaleSent"),
+    fxLayer   = document.getElementById("finaleFx"),
+    fxTimers  = [],
+    heartSent = false;
+var CONFETTI_COLORS = ["#E2725B", "#E89AA8", "#F2C063", "#FFD9A0", "#35594A", "#FFF6E8"];
+var HEART_SVG = '<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M12 21 C 5 16.5 2 12.6 2 8.9 C 2 5.9 4.3 3.6 7.1 3.6 C 9 3.6 10.9 4.6 12 6.2 C 13.1 4.6 15 3.6 16.9 3.6 C 19.7 3.6 22 5.9 22 8.9 C 22 12.6 19 16.5 12 21 Z" fill="FILL"/></svg>';
+
+function fxLater(fn, ms){
+  var t = setTimeout(fn, ms);
+  fxTimers.push(t);
+  return t;
+}
+function clearFx(){
+  fxTimers.forEach(function(t){ clearTimeout(t); });
+  fxTimers = [];
+  while (fxLayer.firstChild) fxLayer.removeChild(fxLayer.firstChild);
+}
+function spawnHearts(){
+  var r = btnHeart.getBoundingClientRect();
+  var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (var i = 0; i < 7; i++) {
+    var h = document.createElement("span");
+    var size = 20 + Math.random() * 18;
+    h.className = "fly-heart";
+    h.style.width = size + "px";
+    h.style.height = size + "px";
+    h.style.left = (cx - size / 2 + (Math.random() * 110 - 55)) + "px";
+    h.style.top = (cy - size / 2) + "px";
+    h.style.setProperty("--hx", (Math.random() * 130 - 65) + "px");
+    h.style.setProperty("--hr", (Math.random() * 36 - 18) + "deg");
+    h.style.animationDelay = (Math.random() * 0.22) + "s";
+    h.innerHTML = HEART_SVG.replace("FILL", i % 3 === 0 ? "#F2C063" : (i % 2 ? "#E89AA8" : "#E2725B"));
+    fxLayer.appendChild(h);
+  }
+}
+function spawnConfetti(){
+  for (var i = 0; i < 120; i++) {
+    var c = document.createElement("span");
+    c.className = "confetti";
+    var w = 6 + Math.random() * 5;
+    c.style.left = (Math.random() * 100) + "%";
+    c.style.width = w + "px";
+    c.style.height = (w * (Math.random() > 0.5 ? 1.6 : 0.7)) + "px";
+    if (Math.random() > 0.72) c.style.borderRadius = "50%";
+    c.style.background = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
+    c.style.setProperty("--drift", (Math.random() * 130 - 65) + "px");
+    c.style.setProperty("--rot", (380 + Math.random() * 620) + "deg");
+    c.style.animationDuration = (2 + Math.random() * 0.5) + "s";
+    c.style.animationDelay = (Math.random() * 0.25) + "s";
+    fxLayer.appendChild(c);
+  }
+}
+btnHeart.addEventListener("click", function(){
+  /* Hiện lời xác nhận trước — kể cả khi giảm chuyển động */
+  sentBox.hidden = false;
+  if (reduce) {
+    sentBox.classList.add("show");
+    return;
+  }
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){ sentBox.classList.add("show"); });
+  });
+  if (!heartSent) {
+    heartSent = true;
+    btnHeart.textContent = "Thả thêm một trái tim nữa";
+  }
+  /* Dọn đợt hiệu ứng trước (nếu bấm liên tiếp) rồi chạy đợt mới:
+     tim bay + 120 mảnh confetti trong ~2.5s, sau đó xoá sạch DOM */
+  clearFx();
+  spawnHearts();
+  spawnConfetti();
+  fxLater(function(){
+    var olds = fxLayer.querySelectorAll(".fly-heart");
+    olds.forEach(function(n){ n.remove(); });
+  }, 2100);
+  fxLater(clearFx, 2900);
+});
+})();
+</script>
+</body>
+</html>

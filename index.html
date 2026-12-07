@@ -1094,8 +1094,8 @@ body.locked{overflow:hidden}
     </div>
 
     <form class="lock-form" id="lockForm" autocomplete="off" novalidate>
-      <label for="lockInput">Gõ biệt danh của em vào đây, băng mới chịu quay</label>
-      <input id="lockInput" type="text" placeholder="Biệt danh của em…" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <label for="lockInput">Gõ tên ở nhà của em vào đây, băng mới chịu quay</label>
+      <input id="lockInput" type="text" placeholder="Tên ở nhà của em…" autocomplete="off" autocapitalize="off" spellcheck="false" />
       <p id="lockMsg" aria-live="polite"></p>
       <button class="btn btn-terra" id="lockBtn" type="submit">Cho băng vào máy</button>
     </form>
@@ -1848,7 +1848,7 @@ form.addEventListener("submit", function(e){
   if (v === "") {
     animateWrap("nudge");
     input.setAttribute("aria-invalid", "true");
-    setMsg("Chưa có chữ nào nè — gõ biệt danh của em vào ô trên nhé.", "hint");
+    setMsg("Chưa có chữ nào nè — gõ tên ở nhà của em vào ô trên nhé.", "hint");
     input.focus();
     return;
   }
